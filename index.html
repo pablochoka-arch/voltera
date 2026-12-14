@@ -175,6 +175,27 @@ header{background:#4a22c9!important}
 .wp i{width:14px;height:14px;border-radius:50%;border:3px solid #2bff88;justify-self:center;font-style:normal}.wp i.m{width:10px;height:10px;border-width:0;background:#b9a3ff}.wp i.e{background:#2bff88}
 .wp input{min-height:46px}.wp button{min-height:42px;padding:0;background:#5a2fe0;color:#fff;border-radius:12px;font-size:16px}.wp button:disabled{opacity:.3}
 .wp small{grid-column:2/-1;font-size:11.5px;opacity:.7;margin:-4px 0 0 4px}
+
+#nimbo{position:fixed;right:max(8px,calc(50vw - 207px));bottom:calc(84px + env(safe-area-inset-bottom));width:90px;z-index:60;cursor:pointer;transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+#nimbo.hid{transform:translateY(170%)}
+.nz{width:100%;overflow:visible;display:block;filter:drop-shadow(0 6px 10px rgba(20,8,60,.35))}
+.nz-b{animation:nzBob 2.8s ease-in-out infinite}
+@keyframes nzBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.nz-sh{animation:nzSh 2.8s ease-in-out infinite;transform-origin:102px 208px}@keyframes nzSh{50%{transform:scaleX(.8);opacity:.6}}
+.nz-bolt{animation:nzFl 3.4s infinite}@keyframes nzFl{0%,86%,100%{opacity:1}88%,92%{opacity:.3}90%{opacity:1}}
+.nz-eH,.nz-eW,.nz-mH,.nz-mW,.nz-drop,.nz-zz{display:none}
+.happy .nz-eN,.happy .nz-mN,.zap .nz-eN,.zap .nz-mN,.worry .nz-eN,.worry .nz-mN{display:none}
+.happy .nz-eH,.happy .nz-mH,.zap .nz-eH,.zap .nz-mH,.worry .nz-eW,.worry .nz-mW,.worry .nz-drop,.zap .nz-zz{display:inline}
+.happy .nz-b{animation:nzJump .5s ease-in-out 4}@keyframes nzJump{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px) scale(1.04,.96)}}
+.happy .nz-al{animation:nzWave .4s ease-in-out 5;transform-origin:66px 124px}@keyframes nzWave{50%{transform:rotate(32deg)}}
+.zap .nz-ar{animation:nzThrow .6s ease-in-out 3;transform-origin:146px 104px}@keyframes nzThrow{40%{transform:rotate(-28deg)}70%{transform:rotate(20deg)}}
+.zap .nz-zz{animation:nzZz .3s steps(2) 8}@keyframes nzZz{50%{opacity:0}}
+.zap .nz-b{animation:nzJump .6s ease-in-out 3}
+.worry .nz-b{animation:nzShake .25s linear 8}@keyframes nzShake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+#nzBub{position:absolute;right:84px;bottom:54px;width:max-content;max-width:min(240px,70vw);background:#fff;color:#1a0b4d;border-radius:18px 18px 4px 18px;padding:10px 14px;font-size:14px;font-weight:600;line-height:1.35;box-shadow:0 8px 24px rgba(20,8,60,.35);opacity:0;transform:translateY(8px) scale(.95);transform-origin:right bottom;transition:.25s;pointer-events:none}
+#nzBub.on{opacity:1;transform:none;pointer-events:auto}
+#nzBub small{display:block;margin-top:6px;font-size:11.5px;color:#6b3ff2;font-weight:700}
+@media (prefers-reduced-motion:reduce){.nz *{animation:none!important}}
 .ok{background:rgba(43,255,136,.16)!important}
 
 </style>
@@ -266,6 +287,7 @@ header{background:#4a22c9!important}
 <label>Precio nafta $/l<input type="number" inputmode="decimal" step="0.01" id="sNafP"></label>
 <label>Nafta equiv. l/100 km<input type="number" inputmode="decimal" step="0.1" id="sNafL"></label>
 </div>
+<label class="row" style="margin-top:10px;color:var(--ink);font-size:15px"><input type="checkbox" id="sNz" style="width:22px;min-height:22px;margin:0"> Mostrar a Nimbo (consejos y festejos)</label>
 <p class="muted" id="kwhOut" style="margin:10px 0 0"></p>
 </div>
 <div class="card"><p style="margin:0 0 8px"><b>Respaldo y otros dispositivos</b></p><p class="muted" style="margin:0 0 8px">Los datos viven en este celular. Copiá el respaldo y pegalo en otro dispositivo para pasarlos.</p><div class="row"><button class="ghost sm" id="bCopy">Copiar respaldo</button><button class="ghost sm" id="bShow">Pegar respaldo</button></div><div id="bBox" hidden><textarea id="bTxt" style="margin-top:8px" placeholder="Pegá acá el respaldo"></textarea><button class="sm" id="bLoad" style="margin-top:8px">Importar</button></div></div>
@@ -336,6 +358,30 @@ header{background:#4a22c9!important}
 </main>
 <nav><a href="#registro" data-v="registro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Registrar</a><a href="#datos" data-v="datos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Mi consumo</a><a href="#viaje" data-v="viaje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l6-12 4 8 3-4 3 8"/></svg>Viajes</a><a href="#mapa" data-v="mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Cargadores</a></nav>
 <div id="toast"></div>
+<div id="nimbo" class="hid" aria-label="Nimbo, tu copiloto"><div id="nzBub" role="status"></div><svg class="nz" viewBox="0 0 200 220" aria-hidden="true">
+<ellipse class="nz-sh" cx="102" cy="208" rx="40" ry="6" fill="rgba(26,11,77,.25)"/>
+<g class="nz-b">
+<path d="M92,160 L87,192 M114,160 L119,192" stroke="#3d1aa8" stroke-width="7" stroke-linecap="round"/>
+<ellipse cx="83" cy="196" rx="15" ry="8" fill="#2bff88"/><ellipse cx="123" cy="196" rx="15" ry="8" fill="#2bff88"/>
+<g class="nz-al"><path d="M66,124 L44,142" stroke="#6b3ff2" stroke-width="11" stroke-linecap="round"/><circle cx="42" cy="144" r="9" fill="#b9a3ff"/></g>
+<g class="nz-ar"><path d="M146,104 L170,66" stroke="#6b3ff2" stroke-width="11" stroke-linecap="round"/>
+<path class="nz-bolt" d="M184,6 L163,44 L175,44 L160,82 L195,34 L181,34 L193,6Z" fill="#2bff88" stroke="#14c36a" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="172" cy="62" r="9" fill="#b9a3ff"/></g>
+<circle cx="70" cy="95" r="37.5" fill="#e4dbff"/><circle cx="105" cy="78" r="45.5" fill="#e4dbff"/><circle cx="138" cy="98" r="35.5" fill="#e4dbff"/><circle cx="102" cy="116" r="43.5" fill="#e4dbff"/><circle cx="62" cy="120" r="29.5" fill="#e4dbff"/><circle cx="142" cy="122" r="29.5" fill="#e4dbff"/><circle cx="70" cy="95" r="34" fill="#6b3ff2"/><circle cx="105" cy="78" r="42" fill="#6b3ff2"/><circle cx="138" cy="98" r="32" fill="#6b3ff2"/><circle cx="102" cy="116" r="40" fill="#6b3ff2"/><circle cx="62" cy="120" r="26" fill="#6b3ff2"/><circle cx="142" cy="122" r="26" fill="#6b3ff2"/>
+<circle cx="63" cy="84" r="17.0" fill="#8862ff" opacity=".55"/><circle cx="98" cy="67" r="21.0" fill="#8862ff" opacity=".55"/><circle cx="131" cy="87" r="16.0" fill="#8862ff" opacity=".55"/>
+<ellipse cx="65.2" cy="55.0" rx="4.5" ry="9" transform="rotate(-60 65.2 55.0)" fill="#2bff88"/><ellipse cx="75.4" cy="42.8" rx="4.5" ry="9" transform="rotate(-40 75.4 42.8)" fill="#2bff88"/><ellipse cx="89.3" cy="34.8" rx="4.5" ry="9" transform="rotate(-20 89.3 34.8)" fill="#2bff88"/><ellipse cx="105.0" cy="32.0" rx="4.5" ry="9" transform="rotate(0 105.0 32.0)" fill="#2bff88"/><ellipse cx="120.7" cy="34.8" rx="4.5" ry="9" transform="rotate(20 120.7 34.8)" fill="#2bff88"/><ellipse cx="134.6" cy="42.8" rx="4.5" ry="9" transform="rotate(40 134.6 42.8)" fill="#2bff88"/><ellipse cx="144.8" cy="55.0" rx="4.5" ry="9" transform="rotate(60 144.8 55.0)" fill="#2bff88"/>
+<circle cx="80" cy="138" r="15" fill="#f1ecff"/><circle cx="102" cy="144" r="17" fill="#f1ecff"/><circle cx="124" cy="138" r="15" fill="#f1ecff"/><circle cx="90" cy="156" r="12" fill="#f1ecff"/><circle cx="114" cy="156" r="12" fill="#f1ecff"/><circle cx="102" cy="170" r="10" fill="#f1ecff"/>
+<path d="M76,90 q11,-8 22,-1 M108,89 q11,-7 22,1" stroke="#f1ecff" stroke-width="6" fill="none" stroke-linecap="round"/>
+<g class="nz-eN"><circle cx="88" cy="103" r="6.5" fill="#1a0b4d"/><circle cx="118" cy="103" r="6.5" fill="#1a0b4d"/><circle cx="90.5" cy="100.5" r="2.2" fill="#fff"/><circle cx="120.5" cy="100.5" r="2.2" fill="#fff"/></g>
+<g class="nz-eH"><path d="M81,105 Q88,95 95,105 M111,105 Q118,95 125,105" stroke="#1a0b4d" stroke-width="4.5" fill="none" stroke-linecap="round"/></g>
+<g class="nz-eW"><circle cx="88" cy="104" r="4" fill="#1a0b4d"/><circle cx="118" cy="104" r="4" fill="#1a0b4d"/><path d="M78,92 l14,5 M128,92 l-14,5" stroke="#1a0b4d" stroke-width="3" stroke-linecap="round"/></g>
+<ellipse cx="74" cy="116" rx="9" ry="6" fill="#ff8fd6" opacity=".85"/><ellipse cx="132" cy="116" rx="9" ry="6" fill="#ff8fd6" opacity=".85"/>
+<path class="nz-mN" d="M95,121 q8,8 16,0" stroke="#1a0b4d" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path class="nz-mH" d="M92,119 Q103,138 114,119Z" fill="#1a0b4d"/>
+<path class="nz-mW" d="M94,124 q4,-4 8,0 q4,4 8,0" stroke="#1a0b4d" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<path class="nz-drop" d="M146,78 q9,13 0,19 q-9,-6 0,-19Z" fill="#cfe9ff"/>
+<g class="nz-zz" stroke="#2bff88" stroke-width="4" stroke-linecap="round" fill="none"><path d="M30,60 l-12,-6 l6,-4 l-12,-8"/><path d="M182,104 l14,4 l-6,5 l12,7"/><path d="M60,22 l-4,-14"/><path d="M150,22 l6,-12"/></g>
+</g></svg></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
 {
@@ -523,7 +569,7 @@ $('fTrip').addEventListener('submit',async e=>{e.preventDefault();const t={id:ed
  F.forEach(k=>{const v=$(FID[k]).value;t[k]=['o1','o2','b1','b2','pax'].includes(k)?+v:typeof v==='string'?v.trim():v});t.rain=$('tRain').checked;
  if(t.o2<=t.o1){toast('El odómetro final tiene que ser mayor');return}if(t.b1<=t.b2){toast('La batería final tiene que ser menor');return}
  const i=trips.findIndex(x=>x.id===t.id);if(i>=0)trips[i]=t;else trips.push(t);
- try{await saveTrip(t);toast('Guardado · '+fmt(kpp(t),2)+' km/%')}catch(err){toast('Guardado solo en este dispositivo')}
+ try{await saveTrip(t);toast('Guardado · '+fmt(kpp(t),2)+' km/%');setTimeout(()=>nzTrip(t),600)}catch(err){toast('Guardado solo en este dispositivo')}
  clearForm();renderAll()});
 $('trips').addEventListener('click',async e=>{const ed=e.target.dataset.ed,dl=e.target.dataset.del;
  if(ed){const t=trips.find(x=>x.id===ed);editing=ed;F.forEach(k=>{$(FID[k]).value=t[k]??(k==='pax'?1:k==='roof'?'no':'')});$('tRain').checked=!!t.rain;$('tSave').textContent='Guardar cambios';$('tCancel').hidden=false;live();location.hash='registro'}
@@ -587,7 +633,7 @@ async function autoRoute(){const msg=$('aMsg'),btn=$('aGo');readWps();const W=wp
   alts.sort((a,b)=>(b.r.feasible-a.r.feasible)||((a.r.driveH+a.r.chH)-(b.r.driveH+b.r.chH)));
   const wx=alts.wx?` Pronóstico: ${alts.wx.temp} °C, viento ${alts.wx.ws} km/h${alts.wx.wind?' '+({contra:'en contra',favor:'a favor',lateral:'lateral'}[alts.wx.wind]):''}${alts.wx.rain?', lluvia probable':''}.`:'';
   msg.textContent=(alts.length>1?'Ordenadas de mejor a peor. Tocá una para verla abajo.':'Listo. El plan quedó guardado abajo.')+wx;
-  renderAlts(0);pickAlt(0)}catch(e){msg.textContent='No pude calcular: '+e.message+'. Revisá la conexión o probá con otro nombre.'}finally{btn.disabled=false}}
+  renderAlts(0);pickAlt(0);setTimeout(nzPlan,900)}catch(e){msg.textContent='No pude calcular: '+e.message+'. Revisá la conexión o probá con otro nombre.'}finally{btn.disabled=false}}
 function renderAlts(sel){$('aAlts').innerHTML=alts.map((x,i)=>`<button class="alt${i===sel?' on':''}" data-alt="${i}"><b>${i===0?'Mejor · ':''}${esc(x.pl.name)}</b><br>${x.r.total} km · ${x.r.charges} carga${x.r.charges!==1?'s':''} · ${hm(x.r.driveH+x.r.chH)} · ${x.pl.stops.length-2} cargadores en ruta${x.r.feasible?'':' · <span style="color:var(--warn)">tramo sin cargador</span>'}</button>`).join('')}
 function pickAlt(i){const x=alts[i];const ex=cfg.plans.findIndex(p=>p.autoGroup===alts.gid);const pl={...x.pl,autoGroup:alts.gid};if(ex>=0)cfg.plans[ex]=pl;else cfg.plans.push(pl);cfg.cur=pl.id;saveCfg();renderAll();renderAlts(i);$('pTitle').scrollIntoView({behavior:'smooth'})}
 $('aGo').onclick=()=>{alts.gid='g'+Date.now();autoRoute()};
@@ -711,7 +757,7 @@ function cLive(){const b1=+$('cB1').value,b2=+$('cB2').value,k=+$('cKwh').value|
 $('fChg').addEventListener('submit',e=>{e.preventDefault();const b1=+$('cB1').value,b2=+$('cB2').value;if(b2<=b1){toast('El % después tiene que ser mayor');return}
  const op=$('cOp').value.trim(),kwh=+$('cKwh').value||estKwh(b1,b2,op);
  charges.push({id:'c'+Date.now(),date:$('cDate').value,place:$('cPlace').value.trim(),op,b1,b2,kwh:Number.isFinite(kwh)?Math.round(kwh*100)/100:null,est:!$('cKwh').value,cost:$('cCost').value===''?null:+$('cCost').value,cur:$('cCur').value});
- LS.set('charges',charges);$('fChg').reset();$('cDate').value=today();cLive();renderAll();toast('Carga guardada')});
+ LS.set('charges',charges);$('fChg').reset();$('cDate').value=today();cLive();renderAll();toast('Carga guardada');nzCharge(charges[charges.length-1])});
 const opKey=c=>(c.op||'Sin operador').trim();
 function priceStats(){const by={};charges.forEach(c=>{if(!(c.kwh>0)||c.cost==null)return;const k=opKey(c)+'|'+c.cur;(by[k]=by[k]||{op:opKey(c),cur:c.cur,kwh:0,cost:0,n:0});by[k].kwh+=c.kwh;by[k].cost+=c.cost;by[k].n++});return Object.values(by)}
 function routePrice(){if(+cfg.kwhR>0)return{p:+cfg.kwhR,src:'tu precio de carga rápida'};const s=priceStats().filter(x=>x.cur==='UYU'&&!/casa/i.test(x.op));const k=s.reduce((a,x)=>a+x.kwh,0),c=s.reduce((a,x)=>a+x.cost,0);
@@ -739,12 +785,32 @@ function eleSvg(pl){const e=pl.prof;if(!e||e.length<2)return'';const W=360,H=70,
 
 /* ---------- recalcular en ruta ---------- */
 $('plan').addEventListener('click',e=>{const h=e.target.dataset.here;if(h!=null){const b=e.target;b.outerHTML=`<div class="here"><input type="number" inputmode="numeric" placeholder="% ahora" aria-label="Batería actual"><button class="sm" data-reok="${esc(h)}">Recalcular</button></div>`;document.querySelector('.here input').focus();return}
- const ok=e.target.dataset.reok;if(ok!=null){const v=+e.target.previousElementSibling.value;if(!(v>0&&v<=100)){toast('Poné tu % de batería');return}P().re={km:+ok,p:v};saveCfg();renderPlan();$('pTitle').scrollIntoView({behavior:'smooth'});toast('Plan recalculado desde acá')}});
+ const ok=e.target.dataset.reok;if(ok!=null){const v=+e.target.previousElementSibling.value;if(!(v>0&&v<=100)){toast('Poné tu % de batería');return}P().re={km:+ok,p:v};saveCfg();renderPlan();$('pTitle').scrollIntoView({behavior:'smooth'});toast('Plan recalculado desde acá');setTimeout(nzPlan,700)}});
 $('pWarn').addEventListener('click',e=>{if(e.target.dataset.reoff){delete P().re;saveCfg();renderPlan();toast('Volviste al plan original')}});
+
+/* ---------- Nimbo: nube medio Zeus ---------- */
+const NZ_TIPS=['A 110 en vez de 130 rendís cerca de 25 % más. Hasta Zeus levanta el pie.','En ruta cargá hasta 80 %: después va lento y perdés tiempo.','Llegá al cargador con 10–20 %: ahí carga más rápido.','El portaequipaje de techo te puede comer 15 % en ruta.','Revisá la presión: cubiertas bajas son consumo extra.','Climatizá el auto mientras está enchufado y salís con la batería entera.','Lluvia o viento en contra: sumale 10 % al plan.','En bajadas, regeneración al máximo: rayitos gratis.','Si el cargador está ocupado, tocá "Otros cerca" en el itinerario.','Anotá cada tramo: con cinco ya conozco tu auto mejor que el manual.','Anotá también las cargas: así te digo qué operador te sale más barato.','¿Viaje largo? Mirá el pronóstico: el viento cambia todo.'];
+let nzT=null,nzLast=-1;
+const NZS=['happy','zap','worry'];
+function nzOn(){return cfg.nimbo!==false}
+function nzClear(sv){NZS.forEach(c=>sv.classList.toggle(c,false))}
+function nzSay(t,st='happy',ms=6000){const n=$('nimbo');if(!n||!nzOn())return;n.classList.toggle('hid',false);const sv=n.querySelector('.nz');nzClear(sv);void sv.getBoundingClientRect();if(st)sv.classList.add(st);
+ $('nzBub').innerHTML=esc(t)+'<small data-nzoff="1">Ocultar a Nimbo</small>';$('nzBub').classList.add('on');clearTimeout(nzT);nzT=setTimeout(()=>{$('nzBub').classList.toggle('on',false);nzClear(sv)},ms)}
+function nzTip(){let i;do i=Math.floor(Math.random()*NZ_TIPS.length);while(i===nzLast&&NZ_TIPS.length>1);nzLast=i;nzSay(NZ_TIPS[i],Math.random()<.5?'zap':'happy')}
+function nzInit(){$('nimbo').classList.toggle('hid',!nzOn());$('sNz').checked=nzOn()}
+$('nimbo').addEventListener('click',e=>{if(e.target.dataset.nzoff){cfg.nimbo=false;saveCfg();$('nzBub').classList.toggle('on',false);nzInit();toast('Nimbo se fue. Volvelo a llamar en Mi consumo');return}nzTip()});
+$('sNz').addEventListener('change',()=>{cfg.nimbo=$('sNz').checked;saveCfg();nzInit();if(cfg.nimbo)nzSay('¡Volví! Tocame cuando quieras un consejo.','zap')});
+function nzHello(){if(!nzOn())return;const h=new Date().getHours(),g=h<12?'¡Buen día!':h<20?'¡Buenas tardes!':'¡Buenas noches!',first=!LS.get('nzSeen');LS.set('nzSeen',1);
+ const o=LS.get('ongoing');nzSay(first?g+' Soy Nimbo, tu copiloto medio Zeus. Tocame y te tiro un consejo.':o?g+' Seguís en viaje: cuando llegues, anotalo y te digo cómo te fue.':g+' ¿A dónde vamos hoy?',first?'zap':'happy',first?8000:5000)}
+function nzTrip(t){const pr=predict(t,tv(t)),dv=(kpp(t)/pr-1)*100;if(!Number.isFinite(dv))return;
+ if(dv>4)nzSay(`¡Rayos! Rendiste ${fmt(dv,0)} % más de lo previsto. Manejo de dios.`,'zap');else if(dv<-4)nzSay(`Rendiste ${fmt(-dv,0)} % menos de lo previsto. ¿Viento, velocidad o clima? Ya lo aprendí.`,'worry');else nzSay('Justo lo que había previsto. Ya te conozco bien.','happy')}
+function nzCharge(c){if(c.cost===0)nzSay('¡Carga gratis! Eso merece un rayo.','zap');else if(c.cost>0&&c.kwh>0)nzSay(`${fmt(c.kwh,1)} kWh a $${fmt(c.cost/c.kwh,2)} el kWh. Anotado.`,'happy');else nzSay('Carga anotada. Si ponés el costo te digo cuánto ahorrás.','happy')}
+function nzPlan(){const pl=P(),r=sim(pl),L=r.st.length-1;if(L<1)return;if(!r.feasible){nzSay('Ojo: hay un tramo sin cargador que alcance. Bajá la velocidad o sumá una parada.','worry',8000);return}
+ nzSay(`¡Buen viaje! ${r.charges} carga${r.charges!==1?'s':''} y llegás a ${r.st[L].n} con ${Math.round(r.arr[L])} %.`,'zap',7000)}
 
 /* load */
 trips=LS.get('trips')||[];charges=LS.get('charges')||[];
-cfg={...DEF,...(LS.get('cfg')||{})};ensurePlan();renderAll();if(!cfg.car)setTimeout(openCar,1500);if(P().wps){wps=[...P().wps];renderWps()}
+cfg={...DEF,...(LS.get('cfg')||{})};ensurePlan();renderAll();if(!cfg.car)setTimeout(openCar,1500);nzInit();setTimeout(nzHello,cfg.car?2100:3400);if(P().wps){wps=[...P().wps];renderWps()}
 $('store').textContent='Datos guardados en este celular. Hacé un respaldo en Mi consumo.';
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
