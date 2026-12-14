@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>VOLTERA</title>
-<meta name="theme-color" content="#6b3ff2">
+<meta name="theme-color" content="#4a22c9">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="VOLTERA">
@@ -119,6 +119,36 @@ header h1{color:#fff}
 .hero div:first-child{background:#2bff88;color:#06361b}.hero div:first-child::after{display:none}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 @media(max-width:420px){.hero b{font-size:24px}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}.sum b{font-size:20px}}
+
+/* VOLTERA full violet */
+:root,:root[data-theme=dark],:root[data-theme=light]{--bg:#6b3ff2;--card:#5a2fe0;--ink:#fff;--mute:rgba(255,255,255,.75);--line:rgba(255,255,255,.22);--soft:rgba(255,255,255,.14);--acc2:#2bff88;--warn:#ff9b8f;--ok:#2bff88;--sh:0 10px 30px rgba(30,10,90,.25)}
+html{background:#2a1570}
+body{background:var(--bg)}
+.card,.trip{background:var(--card);box-shadow:var(--sh)}
+.vio{background:#4a22c9!important}
+input,select,textarea{background:rgba(255,255,255,.13);color:#fff}
+input::placeholder,textarea::placeholder{color:rgba(255,255,255,.55)}
+select option{color:#0f1222}
+input:focus,select:focus,textarea:focus{background:rgba(255,255,255,.2);border-color:#2bff88}
+button{background:#2bff88;color:#06361b}
+button.ghost{background:rgba(255,255,255,.15);color:#fff}
+.chips button{background:rgba(255,255,255,.13);color:#fff}.chips button.on{background:#2bff88;color:#06361b}
+.live{background:rgba(255,255,255,.14);color:#2bff88}
+.pill{background:rgba(255,255,255,.16);color:#fff}
+.alert{background:rgba(255,120,110,.2)}
+.note{background:rgba(255,255,255,.12)}
+.fac span{background:rgba(43,255,136,.16);color:#2bff88}
+.alt{background:rgba(255,255,255,.13);color:#fff}.alt.on{outline:2px solid #2bff88}
+.dot{background:var(--card);border-color:#fff}
+.srow button{background:rgba(255,255,255,.13);color:#ff9b8f}
+nav{background:#4a22c9;border-top:0}
+nav a{color:rgba(255,255,255,.7)}nav a.on{color:#06361b;background:#2bff88}
+header{background:#4a22c9!important}
+.cmp tr.best td{color:#2bff88}
+.mbar input{background:rgba(255,255,255,.13)}
+#toast{background:#2bff88;color:#06361b}
+.leaflet-popup-content{color:#0f1222}.leaflet-popup-content a{color:#6b3ff2}
+@media(min-width:600px){body{outline:0}}
 </style>
 </head>
 <body>
