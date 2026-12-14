@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="VOLTERA">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -205,12 +205,52 @@ input::-webkit-date-and-time-value{text-align:left;margin:0}
 label{min-width:0}
 .tph{width:100%;max-height:220px;object-fit:cover;border-radius:16px;display:block;margin:0 0 8px}
 .trip .thumb{grid-column:1/-1;width:100%;max-height:180px;object-fit:cover;border-radius:14px;margin-bottom:6px}
+header h1{font-size:19px}
+.nzmini{width:46px;height:auto;filter:none}.nzmini .nz-sh{display:none}
+#splash .nz{width:190px;filter:drop-shadow(0 14px 24px rgba(20,8,60,.45))}
+.home{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 0 4px}
+.home .nzbig{width:min(62vw,230px);cursor:pointer}
+.home h2{margin:6px 0 2px;font-size:27px;line-height:1.15;color:#fff}
+.home p{margin:0 0 14px;opacity:.85;font-size:15px}
+.bigact{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.bigact a,.bigact button{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;min-height:104px;padding:14px;border-radius:22px;background:#5a2fe0;color:#fff;text-decoration:none;font-weight:800;font-size:16px;text-align:left;line-height:1.2}
+.bigact .main{grid-column:1/-1;background:#2bff88;color:#1a0b4d;min-height:86px;flex-direction:row;align-items:center;justify-content:flex-start;gap:16px;font-size:19px}.bigact .main i{font-size:32px}
+.bigact span{font-size:12.5px;font-weight:600;opacity:.75;display:block;margin-top:2px}
+.bigact i{font-style:normal;font-size:24px}
+.subseg{display:flex;gap:6px;overflow-x:auto;background:#4a22c9;border-radius:16px;padding:5px;margin:4px 0 14px}
+.subseg button{flex:1 1 auto;background:transparent;color:#fff;min-height:40px;border-radius:12px;font-weight:700;font-size:13px;white-space:nowrap;padding:0 8px}
+.subseg button.on{background:#2bff88;color:#1a0b4d}
+[data-grp][hidden]{display:none!important}
+.fold>summary{list-style:none;font-weight:800;font-size:17px;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.fold>summary::-webkit-details-marker{display:none}
+body.onhome #nimbo{display:none}
+nav a{font-size:11.5px;padding:6px 2px}
 .ok{background:rgba(43,255,136,.16)!important}
 
 </style>
 </head>
 <body>
-<div id="splash"><svg id="sLogo" class="tlogo" width="150" height="150" viewBox="0 0 64 64"></svg><b>VOLTERA</b><i></i></div>
+<div id="splash"><svg class="nz" viewBox="0 0 200 220" aria-hidden="true">
+<ellipse class="nz-sh" cx="102" cy="208" rx="40" ry="6" fill="rgba(26,11,77,.25)"/>
+<g class="nz-b">
+<path d="M92,160 L87,192 M114,160 L119,192" stroke="#3d1aa8" stroke-width="7" stroke-linecap="round"/>
+<ellipse cx="83" cy="196" rx="15" ry="8" fill="#2bff88"/><ellipse cx="123" cy="196" rx="15" ry="8" fill="#2bff88"/>
+<g class="nz-al"><path d="M66,124 L44,142" stroke="#6b3ff2" stroke-width="11" stroke-linecap="round"/><circle cx="42" cy="144" r="9" fill="#b9a3ff"/></g>
+<g class="nz-ar"><path d="M146,104 L170,66" stroke="#6b3ff2" stroke-width="11" stroke-linecap="round"/>
+<path class="nz-bolt" d="M184,6 L163,44 L175,44 L160,82 L195,34 L181,34 L193,6Z" fill="#2bff88" stroke="#14c36a" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="172" cy="62" r="9" fill="#b9a3ff"/></g>
+<circle cx="70" cy="95" r="37.5" fill="#e4dbff"/><circle cx="105" cy="78" r="45.5" fill="#e4dbff"/><circle cx="138" cy="98" r="35.5" fill="#e4dbff"/><circle cx="102" cy="116" r="43.5" fill="#e4dbff"/><circle cx="62" cy="120" r="29.5" fill="#e4dbff"/><circle cx="142" cy="122" r="29.5" fill="#e4dbff"/><circle cx="70" cy="95" r="34" fill="#6b3ff2"/><circle cx="105" cy="78" r="42" fill="#6b3ff2"/><circle cx="138" cy="98" r="32" fill="#6b3ff2"/><circle cx="102" cy="116" r="40" fill="#6b3ff2"/><circle cx="62" cy="120" r="26" fill="#6b3ff2"/><circle cx="142" cy="122" r="26" fill="#6b3ff2"/>
+<circle cx="63" cy="84" r="17.0" fill="#8862ff" opacity=".55"/><circle cx="98" cy="67" r="21.0" fill="#8862ff" opacity=".55"/><circle cx="131" cy="87" r="16.0" fill="#8862ff" opacity=".55"/>
+<g class="nz-eN"><path d="M79,106 Q88,95 97,106 M109,106 Q118,95 127,106" stroke="#1a0b4d" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+<g class="nz-eH"><path d="M79,106 Q88,94 97,106 M109,106 Q118,94 127,106" stroke="#1a0b4d" stroke-width="5.5" fill="none" stroke-linecap="round"/></g>
+<g class="nz-eW"><circle cx="88" cy="104" r="4" fill="#1a0b4d"/><circle cx="118" cy="104" r="4" fill="#1a0b4d"/><path d="M78,92 l14,5 M128,92 l-14,5" stroke="#1a0b4d" stroke-width="3" stroke-linecap="round"/></g>
+<ellipse cx="74" cy="116" rx="9" ry="6" fill="#ff8fd6" opacity=".85"/><ellipse cx="132" cy="116" rx="9" ry="6" fill="#ff8fd6" opacity=".85"/>
+<g class="nz-mN"><path d="M92,117 Q103,137 114,117Z" fill="#1a0b4d" stroke="#1a0b4d" stroke-width="3" stroke-linejoin="round"/><path d="M97,126 q6,-5 12,0 q-6,6 -12,0Z" fill="#ff8fd6"/></g>
+<g class="nz-mH"><path d="M90,115 Q103,141 116,115Z" fill="#1a0b4d" stroke="#1a0b4d" stroke-width="3" stroke-linejoin="round"/><path d="M96,127 q7,-6 14,0 q-7,7 -14,0Z" fill="#ff8fd6"/></g>
+<path class="nz-mW" d="M94,124 q4,-4 8,0 q4,4 8,0" stroke="#1a0b4d" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<path class="nz-drop" d="M146,78 q9,13 0,19 q-9,-6 0,-19Z" fill="#cfe9ff"/>
+<g class="nz-zz" stroke="#2bff88" stroke-width="4" stroke-linecap="round" fill="none"><path d="M30,60 l-12,-6 l6,-4 l-12,-8"/><path d="M182,104 l14,4 l-6,5 l12,7"/><path d="M60,22 l-4,-14"/><path d="M150,22 l6,-12"/></g>
+</g></svg><b>VOLTERA</b><i></i></div>
 <div id="carSheet" hidden><div>
 <h2 style="margin:0 0 4px;color:#fff">¿Qué auto tenés?</h2>
 <p class="muted" style="margin:0 0 10px">VOLTERA arranca con los datos del fabricante y después aprende de tus tramos reales.</p>
@@ -227,19 +267,72 @@ label{min-width:0}
 <button class="ghost sm" id="carClose" style="width:100%;margin-top:12px">Cerrar</button>
 </div></div>
 <header class="vio"><div class="wrap">
-<h1 style="display:flex;align-items:center;gap:10px"><svg id="hLogo" class="tlogo" width="44" height="44" viewBox="0 0 64 64" aria-label="VOLTERA"></svg><span style="font-weight:800;letter-spacing:.12em">VOLTERA</span><button type="button" class="hcar" id="hCar">Elegí tu auto</button></h1>
+<h1 style="display:flex;align-items:center;gap:10px"><svg class="nz nzmini" viewBox="0 0 200 220" aria-hidden="true">
+<ellipse class="nz-sh" cx="102" cy="208" rx="40" ry="6" fill="rgba(26,11,77,.25)"/>
+<g class="nz-b">
+<path d="M92,160 L87,192 M114,160 L119,192" stroke="#3d1aa8" stroke-width="7" stroke-linecap="round"/>
+<ellipse cx="83" cy="196" rx="15" ry="8" fill="#2bff88"/><ellipse cx="123" cy="196" rx="15" ry="8" fill="#2bff88"/>
+<g class="nz-al"><path d="M66,124 L44,142" stroke="#6b3ff2" stroke-width="11" stroke-linecap="round"/><circle cx="42" cy="144" r="9" fill="#b9a3ff"/></g>
+<g class="nz-ar"><path d="M146,104 L170,66" stroke="#6b3ff2" stroke-width="11" stroke-linecap="round"/>
+<path class="nz-bolt" d="M184,6 L163,44 L175,44 L160,82 L195,34 L181,34 L193,6Z" fill="#2bff88" stroke="#14c36a" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="172" cy="62" r="9" fill="#b9a3ff"/></g>
+<circle cx="70" cy="95" r="37.5" fill="#e4dbff"/><circle cx="105" cy="78" r="45.5" fill="#e4dbff"/><circle cx="138" cy="98" r="35.5" fill="#e4dbff"/><circle cx="102" cy="116" r="43.5" fill="#e4dbff"/><circle cx="62" cy="120" r="29.5" fill="#e4dbff"/><circle cx="142" cy="122" r="29.5" fill="#e4dbff"/><circle cx="70" cy="95" r="34" fill="#6b3ff2"/><circle cx="105" cy="78" r="42" fill="#6b3ff2"/><circle cx="138" cy="98" r="32" fill="#6b3ff2"/><circle cx="102" cy="116" r="40" fill="#6b3ff2"/><circle cx="62" cy="120" r="26" fill="#6b3ff2"/><circle cx="142" cy="122" r="26" fill="#6b3ff2"/>
+<circle cx="63" cy="84" r="17.0" fill="#8862ff" opacity=".55"/><circle cx="98" cy="67" r="21.0" fill="#8862ff" opacity=".55"/><circle cx="131" cy="87" r="16.0" fill="#8862ff" opacity=".55"/>
+<g class="nz-eN"><path d="M79,106 Q88,95 97,106 M109,106 Q118,95 127,106" stroke="#1a0b4d" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+<g class="nz-eH"><path d="M79,106 Q88,94 97,106 M109,106 Q118,94 127,106" stroke="#1a0b4d" stroke-width="5.5" fill="none" stroke-linecap="round"/></g>
+<g class="nz-eW"><circle cx="88" cy="104" r="4" fill="#1a0b4d"/><circle cx="118" cy="104" r="4" fill="#1a0b4d"/><path d="M78,92 l14,5 M128,92 l-14,5" stroke="#1a0b4d" stroke-width="3" stroke-linecap="round"/></g>
+<ellipse cx="74" cy="116" rx="9" ry="6" fill="#ff8fd6" opacity=".85"/><ellipse cx="132" cy="116" rx="9" ry="6" fill="#ff8fd6" opacity=".85"/>
+<g class="nz-mN"><path d="M92,117 Q103,137 114,117Z" fill="#1a0b4d" stroke="#1a0b4d" stroke-width="3" stroke-linejoin="round"/><path d="M97,126 q6,-5 12,0 q-6,6 -12,0Z" fill="#ff8fd6"/></g>
+<g class="nz-mH"><path d="M90,115 Q103,141 116,115Z" fill="#1a0b4d" stroke="#1a0b4d" stroke-width="3" stroke-linejoin="round"/><path d="M96,127 q7,-6 14,0 q-7,7 -14,0Z" fill="#ff8fd6"/></g>
+<path class="nz-mW" d="M94,124 q4,-4 8,0 q4,4 8,0" stroke="#1a0b4d" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<path class="nz-drop" d="M146,78 q9,13 0,19 q-9,-6 0,-19Z" fill="#cfe9ff"/>
+<g class="nz-zz" stroke="#2bff88" stroke-width="4" stroke-linecap="round" fill="none"><path d="M30,60 l-12,-6 l6,-4 l-12,-8"/><path d="M182,104 l14,4 l-6,5 l12,7"/><path d="M60,22 l-4,-14"/><path d="M150,22 l6,-12"/></g>
+</g></svg><span style="font-weight:800;letter-spacing:.12em">VOLTERA</span><button type="button" class="hcar" id="hCar">Elegí tu auto</button></h1>
+</div></header>
+<main class="wrap">
+<section id="inicio">
+<div class="home"><svg class="nz nzbig" viewBox="0 0 200 220" aria-hidden="true">
+<ellipse class="nz-sh" cx="102" cy="208" rx="40" ry="6" fill="rgba(26,11,77,.25)"/>
+<g class="nz-b">
+<path d="M92,160 L87,192 M114,160 L119,192" stroke="#3d1aa8" stroke-width="7" stroke-linecap="round"/>
+<ellipse cx="83" cy="196" rx="15" ry="8" fill="#2bff88"/><ellipse cx="123" cy="196" rx="15" ry="8" fill="#2bff88"/>
+<g class="nz-al"><path d="M66,124 L44,142" stroke="#6b3ff2" stroke-width="11" stroke-linecap="round"/><circle cx="42" cy="144" r="9" fill="#b9a3ff"/></g>
+<g class="nz-ar"><path d="M146,104 L170,66" stroke="#6b3ff2" stroke-width="11" stroke-linecap="round"/>
+<path class="nz-bolt" d="M184,6 L163,44 L175,44 L160,82 L195,34 L181,34 L193,6Z" fill="#2bff88" stroke="#14c36a" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="172" cy="62" r="9" fill="#b9a3ff"/></g>
+<circle cx="70" cy="95" r="37.5" fill="#e4dbff"/><circle cx="105" cy="78" r="45.5" fill="#e4dbff"/><circle cx="138" cy="98" r="35.5" fill="#e4dbff"/><circle cx="102" cy="116" r="43.5" fill="#e4dbff"/><circle cx="62" cy="120" r="29.5" fill="#e4dbff"/><circle cx="142" cy="122" r="29.5" fill="#e4dbff"/><circle cx="70" cy="95" r="34" fill="#6b3ff2"/><circle cx="105" cy="78" r="42" fill="#6b3ff2"/><circle cx="138" cy="98" r="32" fill="#6b3ff2"/><circle cx="102" cy="116" r="40" fill="#6b3ff2"/><circle cx="62" cy="120" r="26" fill="#6b3ff2"/><circle cx="142" cy="122" r="26" fill="#6b3ff2"/>
+<circle cx="63" cy="84" r="17.0" fill="#8862ff" opacity=".55"/><circle cx="98" cy="67" r="21.0" fill="#8862ff" opacity=".55"/><circle cx="131" cy="87" r="16.0" fill="#8862ff" opacity=".55"/>
+<g class="nz-eN"><path d="M79,106 Q88,95 97,106 M109,106 Q118,95 127,106" stroke="#1a0b4d" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+<g class="nz-eH"><path d="M79,106 Q88,94 97,106 M109,106 Q118,94 127,106" stroke="#1a0b4d" stroke-width="5.5" fill="none" stroke-linecap="round"/></g>
+<g class="nz-eW"><circle cx="88" cy="104" r="4" fill="#1a0b4d"/><circle cx="118" cy="104" r="4" fill="#1a0b4d"/><path d="M78,92 l14,5 M128,92 l-14,5" stroke="#1a0b4d" stroke-width="3" stroke-linecap="round"/></g>
+<ellipse cx="74" cy="116" rx="9" ry="6" fill="#ff8fd6" opacity=".85"/><ellipse cx="132" cy="116" rx="9" ry="6" fill="#ff8fd6" opacity=".85"/>
+<g class="nz-mN"><path d="M92,117 Q103,137 114,117Z" fill="#1a0b4d" stroke="#1a0b4d" stroke-width="3" stroke-linejoin="round"/><path d="M97,126 q6,-5 12,0 q-6,6 -12,0Z" fill="#ff8fd6"/></g>
+<g class="nz-mH"><path d="M90,115 Q103,141 116,115Z" fill="#1a0b4d" stroke="#1a0b4d" stroke-width="3" stroke-linejoin="round"/><path d="M96,127 q7,-6 14,0 q-7,7 -14,0Z" fill="#ff8fd6"/></g>
+<path class="nz-mW" d="M94,124 q4,-4 8,0 q4,4 8,0" stroke="#1a0b4d" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<path class="nz-drop" d="M146,78 q9,13 0,19 q-9,-6 0,-19Z" fill="#cfe9ff"/>
+<g class="nz-zz" stroke="#2bff88" stroke-width="4" stroke-linecap="round" fill="none"><path d="M30,60 l-12,-6 l6,-4 l-12,-8"/><path d="M182,104 l14,4 l-6,5 l12,7"/><path d="M60,22 l-4,-14"/><path d="M150,22 l6,-12"/></g>
+</g></svg><h2 id="hiT">¡Hola! Soy Nimbo</h2><p id="hiS">Tu copiloto para manejar eléctrico sin sustos.</p></div>
 <div class="hero">
 <div><b class="num" id="hKpp">–</b><span>km por 1 % medido</span></div>
 <div><b class="num" id="hRange">–</b><span>km al 100 % a 130</span></div>
 <div><b class="num" id="hPlan">–</b><span>km para planificar</span></div>
 </div>
 
-</div></header>
-<main class="wrap">
+
+<div class="bigact" id="homeAct">
+<a href="#registro" class="main" data-go="trip"><i>🚗</i><div id="hmMain">Salgo de viaje<span>Foto del tablero y listo</span></div></a>
+<a href="#registro" data-go="chg"><i>⚡</i><div>Anotar carga<span>Foto de tu app de cargas</span></div></a>
+<a href="#viaje"><i>🗺️</i><div>Planificar viaje<span>Ruta, cargas y costo</span></div></a>
+<a href="#mapa"><i>📍</i><div>Cargadores<span>Mapa en vivo</span></div></a>
+<a href="#datos"><i>📊</i><div>Mi auto<span>Consumo y gastos</span></div></a>
+</div>
+<p class="muted" id="store" style="text-align:center;margin-top:14px"></p>
+</section>
+
 
 <section id="registro">
-<div class="card vio" id="onCard"></div>
 <div class="seg" role="tablist"><button type="button" class="on" data-seg="trip">Anotar viaje</button><button type="button" data-seg="chg">Anotar carga</button></div>
+<div class="card vio" id="onCard"></div>
 <form id="fChg" class="card" hidden>
 <label class="pic" id="cPicL">📷 Subir captura de tu app de cargas <input type="file" accept="image/*" id="cPic"></label>
 <p class="muted" style="margin:-4px 0 6px">Ej. "Mis Cargas" de UTE: leo fecha, lugar, kWh y costo de cada carga, sin repetir las que ya tenés.</p>
@@ -260,7 +353,7 @@ label{min-width:0}
 <div class="live" id="cLive">Poné el % antes y después, o los kWh.</div>
 <button type="submit" style="width:100%;margin-top:12px">Guardar carga</button>
 </form>
-<h2 id="tHead">¿Ya hiciste el viaje? Anotalo entero</h2>
+<details class="fold" id="tFull"><summary id="tHead">¿Ya hiciste el viaje? Anotalo entero</summary>
 <form id="fTrip" class="card">
 <div class="grid">
 <label>Fecha<input type="date" id="tDate" required></label>
@@ -288,14 +381,29 @@ label{min-width:0}
 <div class="live" id="tLive">Completá km y batería para ver cuánto rindió.</div>
 <div class="row" style="margin-top:12px"><button type="submit" id="tSave">Guardar viaje</button><button type="button" class="ghost" id="tCancel" hidden>Cancelar edición</button></div>
 </form>
-<p class="muted" id="store"></p>
+</details>
 </section>
 
 <section id="datos">
+<div class="subseg" id="dSeg"><button type="button" class="on" data-g="cons">Consumo</button><button type="button" data-g="gast">Cargas y gastos</button><button type="button" data-g="aj">Auto y nube</button></div>
+<div data-grp="cons">
 <h2 id="dHead">Tu consumo</h2>
-<div class="card vio" id="carCard"></div>
 <div class="card vio" id="model"></div>
 <div class="card" id="cats"></div>
+<h2>Evolución</h2>
+<div class="card" id="evo"></div>
+<h2>Viajes anotados</h2>
+<div id="trips"></div>
+<div class="row" style="margin-top:12px"><button class="ghost sm" id="copyCsv">Copiar como CSV</button></div>
+</div>
+<div data-grp="gast" hidden>
+<h2>Cargas y costos</h2>
+<div class="card vio" id="chgStats"></div>
+<div class="card" id="chgList"></div>
+</div>
+<div data-grp="aj" hidden>
+<div class="card vio" id="carCard"></div>
+<div class="card vio" id="accCard"></div>
 <div class="card">
 <div class="grid3">
 <label>Batería útil kWh<input type="number" inputmode="decimal" step="0.1" id="sCap" placeholder="sin confirmar"></label>
@@ -309,16 +417,8 @@ label{min-width:0}
 <label class="row" style="margin-top:10px;color:var(--ink);font-size:15px"><input type="checkbox" id="sNz" style="width:22px;min-height:22px;margin:0"> Mostrar a Nimbo (consejos y festejos)</label>
 <p class="muted" id="kwhOut" style="margin:10px 0 0"></p>
 </div>
-<div class="card vio" id="accCard"></div>
 <div class="card"><p style="margin:0 0 8px"><b>Respaldo y otros dispositivos</b></p><p class="muted" style="margin:0 0 8px">Los datos viven en este celular. Copiá el respaldo y pegalo en otro dispositivo para pasarlos.</p><div class="row"><button class="ghost sm" id="bCopy">Copiar respaldo</button><button class="ghost sm" id="bShow">Pegar respaldo</button></div><div id="bBox" hidden><textarea id="bTxt" style="margin-top:8px" placeholder="Pegá acá el respaldo"></textarea><button class="sm" id="bLoad" style="margin-top:8px">Importar</button></div></div>
-<h2>Cargas y costos</h2>
-<div class="card vio" id="chgStats"></div>
-<div class="card" id="chgList"></div>
-<h2>Evolución</h2>
-<div class="card" id="evo"></div>
-<h2>Viajes anotados</h2>
-<div id="trips"></div>
-<div class="row" style="margin-top:12px"><button class="ghost sm" id="copyCsv">Copiar como CSV</button></div>
+</div>
 </section>
 
 <section id="viaje">
@@ -365,8 +465,8 @@ label{min-width:0}
 <div id="sList"></div>
 <div class="row"><button class="ghost sm" id="sAdd">+ Parada</button></div>
 </details>
-<h2>Comparar rutas</h2>
-<div class="card" id="cmp"></div>
+<details class="fold"><summary>Comparar rutas</summary>
+<div class="card" id="cmp"></div></details>
 
 </section>
 <section id="mapa">
@@ -376,7 +476,7 @@ label{min-width:0}
 <p class="muted" style="padding:8px 16px">Datos de cargadores: Open Charge Map (comunidad). El estado no siempre está actualizado: confirmá en la app del operador antes de desviarte. Colores: <span style="color:#2bff88;font-weight:800">●</span> ≥ 50 kW · <span style="color:#6b3ff2;font-weight:800">●</span> 20–49 kW · <span style="color:#9aa0b8;font-weight:800">●</span> AC lento.</p>
 </section>
 </main>
-<nav><a href="#registro" data-v="registro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Registrar</a><a href="#datos" data-v="datos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Mi consumo</a><a href="#viaje" data-v="viaje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l6-12 4 8 3-4 3 8"/></svg>Viajes</a><a href="#mapa" data-v="mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Cargadores</a></nav>
+<nav><a href="#inicio" data-v="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg>Inicio</a><a href="#registro" data-v="registro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Anotar</a><a href="#viaje" data-v="viaje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l6-12 4 8 3-4 3 8"/></svg>Viajar</a><a href="#mapa" data-v="mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Cargadores</a><a href="#datos" data-v="datos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Mi auto</a></nav>
 <div id="toast"></div>
 <div id="nimbo" class="hid" aria-label="Nimbo, tu copiloto"><div id="nzBub" role="status"></div><svg class="nz" viewBox="0 0 200 220" aria-hidden="true">
 <ellipse class="nz-sh" cx="102" cy="208" rx="40" ry="6" fill="rgba(26,11,77,.25)"/>
@@ -562,7 +662,7 @@ function renderData(){
  $('trips').innerHTML=s.length?s.map(t=>{const pr=predict(t,tv(t)),dv=(kpp(t)/pr-1)*100,f=factors(t,tv(t)).map(x=>x[0]).join(' · ');
   return`<div class="trip">${t.photo&&/^data:image\/jpeg;base64,/.test(t.photo)?`<img class="thumb" src="${t.photo}" alt="">`:''}<div><b>${esc(t.name||'Viaje')}</b><div class="muted">${esc(t.date)} · ${fmt(km(t),0)} km · ${esc(t.b1)}→${esc(t.b2)} % · ${tv(t)} km/h · ${esc(t.pax||1)} pers.${f?' · '+esc(f):''}</div>${t.notes?`<div class="muted">${esc(t.notes)}</div>`:''}<div class="muted" style="color:${Math.abs(dv)<4?'var(--mute)':dv>0?'var(--ok)':'var(--warn)'}">Previsto ${fmt(pr,2)} · real ${dv>0?'+':''}${fmt(dv,0)} %</div><div class="row" style="margin-top:6px"><button class="ghost sm" data-ed="${esc(t.id)}">Editar</button><button class="ghost sm" data-del="${esc(t.id)}">Borrar</button></div></div><div class="k">${fmt(kpp(t),2)}<small>km/%</small></div></div>`}).join(''):'<p class="muted">Sin tramos.</p>'}
 
-function renderAll(){hero();renderData();renderPlan();
+function renderAll(){hero();if($('hiT'))renderHome();renderData();renderPlan();
  $('sCap').value=cfg.cap;$('sRes').value=cfg.res;$('sMar').value=cfg.mar;$('sKwhP').value=cfg.kwhP;$('sKwhR').value=cfg.kwhR||'';renderCar();renderCharges();$('sNafP').value=cfg.nafP;$('sNafL').value=cfg.nafL;
  const pl=P();$('pSel').innerHTML=cfg.plans.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');$('pSel').value=pl.id;
  if(document.activeElement!==$('pName'))$('pName').value=pl.name;$('pKg').value=pl.kg||'';$('pTemp').value=pl.temp;$('pStart').value=pl.pstart;$('pTo').value=pl.pto;$('pRain').checked=!!pl.rain}
@@ -589,7 +689,7 @@ $('fTrip').addEventListener('submit',async e=>{e.preventDefault();const t={id:ed
  try{await saveTrip(t);toast('Guardado · '+fmt(kpp(t),2)+' km/%');setTimeout(()=>nzTrip(t),600)}catch(err){toast('Guardado solo en este dispositivo')}
  clearForm();renderAll()});
 $('trips').addEventListener('click',async e=>{const ed=e.target.dataset.ed,dl=e.target.dataset.del;
- if(ed){const t=trips.find(x=>x.id===ed);editing=ed;F.forEach(k=>{$(FID[k]).value=t[k]??(k==='pax'?1:k==='roof'?'no':'')});$('tRain').checked=!!t.rain;tPh=t.photo||null;showPh();$('tSave').textContent='Guardar cambios';$('tCancel').hidden=false;live();location.hash='registro'}
+ if(ed){const t=trips.find(x=>x.id===ed);editing=ed;F.forEach(k=>{$(FID[k]).value=t[k]??(k==='pax'?1:k==='roof'?'no':'')});$('tRain').checked=!!t.rain;tPh=t.photo||null;showPh();$('tSave').textContent='Guardar cambios';$('tCancel').hidden=false;live();$('tFull').open=true;location.hash='registro'}
  if(dl){const b=e.target;if(b.dataset.ok){trips=trips.filter(x=>x.id!==dl);try{await delTrip(dl)}catch(err){}renderAll();toast('Viaje borrado')}else{b.dataset.ok=1;b.textContent='¿Seguro? Tocá de nuevo';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Borrar'}},3000)}}});
 $('copyCsv').onclick=async()=>{const h='fecha,tramo,odo_ini,odo_fin,bat_ini,bat_fin,km,pct,km_por_pct,manejo,vel,personas,kg,techo,clima,viento,temp,lluvia,notas';
  const csv=[h,...trips.map(t=>[t.date,t.name,t.o1,t.o2,t.b1,t.b2,km(t),pct(t),kpp(t).toFixed(2),SPD[t.spd],tv(t),t.pax||1,t.kg,ROOF[t.roof||'no'],ACL[t.ac],t.wind,t.temp,t.rain?'sí':'',t.notes].map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(','))].join('\n');
@@ -694,7 +794,7 @@ $('onCard').addEventListener('click',e=>{const id=e.target.id,O=$('onO'),B=$('on
  if(id==='onStart'){if(!O.value||!B.value){toast('Completá km y batería');return}LS.set('ongoing',{date:today(),o1:+O.value,b1:+B.value});renderOn();toast('Buen viaje')}
  if(id==='onCancel'){localStorage.removeItem('ora5_ongoing');renderOn()}
  if(id==='onEnd'){const o=LS.get('ongoing');if(!O.value||!B.value){toast('Completá km y batería');return}
-  $('tDate').value=o.date;$('tO1').value=o.o1;$('tB1').value=o.b1;$('tO2').value=O.value;$('tB2').value=B.value;live();localStorage.removeItem('ora5_ongoing');renderOn();$('fTrip').scrollIntoView({behavior:'smooth'});toast('Revisá y tocá Guardar viaje')}});
+  $('tDate').value=o.date;$('tO1').value=o.o1;$('tB1').value=o.b1;$('tO2').value=O.value;$('tB2').value=B.value;live();localStorage.removeItem('ora5_ongoing');renderOn();$('tFull').open=true;$('fTrip').scrollIntoView({behavior:'smooth'});toast('Revisá y tocá Guardar viaje')}});
 renderOn();
 
 /* plan map */
@@ -733,7 +833,7 @@ $('bShow').onclick=()=>{$('bBox').hidden=!$('bBox').hidden};
 $('bLoad').onclick=()=>{try{const j=JSON.parse($('bTxt').value);if(!Array.isArray(j.trips))throw 0;const ids=new Set(trips.map(t=>t.id));j.trips.forEach(t=>{if(!ids.has(t.id))trips.push(t)});if(j.cfg){const pids=new Set(cfg.plans.map(p=>p.id));cfg={...cfg,...j.cfg,plans:[...cfg.plans,...(j.cfg.plans||[]).filter(p=>!pids.has(p.id))]}}if(Array.isArray(j.charges)){const cids=new Set(charges.map(c=>c.id));j.charges.forEach(c=>{if(!cids.has(c.id))charges.push(c)});LS.set('charges',charges)}LS.set('trips',trips);saveCfg();ensurePlan();renderAll();$('bBox').hidden=true;toast('Importado')}catch(e){toast('El respaldo no es válido')}};
 
 /* routing */
-function route(){const v=['registro','datos','viaje','mapa'].includes(location.hash.slice(1))?location.hash.slice(1):'registro';
+function route(){const v=['inicio','registro','datos','viaje','mapa'].includes(location.hash.slice(1))?location.hash.slice(1):'inicio';document.body.classList.toggle('onhome',v==='inicio');window.scrollTo(0,0);
  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===v));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));if(v==='mapa')initBig();if(v==='viaje'&&pmap)setTimeout(()=>pmap.invalidateSize(),50)}
 addEventListener('hashchange',route);route();
 
@@ -748,7 +848,7 @@ function tetra(svg,o={}){const V=[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]],E=[[0,1
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){draw(900);return}
  let t0=performance.now(),boost=0;const loop=now=>{if(!svg.isConnected)return;draw(now-t0+boost);requestAnimationFrame(loop)};requestAnimationFrame(loop);
  svg.addEventListener('click',()=>{let n=0;const f=()=>{boost+=60;if(++n<40)requestAnimationFrame(f)};f()})}
-tetra($('hLogo'),{bg:true});tetra($('sLogo'),{speed:2.2});
+
 {const sp=$('splash'),hide=()=>{sp.classList.add('off');setTimeout(()=>sp.remove(),700)};sp.onclick=hide;setTimeout(hide,1500)}
 
 /* ---------- auto ---------- */
@@ -767,7 +867,7 @@ $('carCard').addEventListener('click',e=>{if(e.target.id==='carChange')openCar()
 
 /* ---------- cargas ---------- */
 $('cDate').value=today();
-document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-seg]');if(!b)return;const c=b.dataset.seg==='chg';document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b));$('fChg').hidden=!c;$('fTrip').hidden=c;$('tHead').hidden=c;$('onCard').hidden=c});
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-seg]');if(!b)return;const c=b.dataset.seg==='chg';document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b));$('fChg').hidden=!c;$('tFull').hidden=c;$('onCard').hidden=c});
 const KIND={rapida:'Rápida pública',empresa:'Enchufe lento / empresa',casa:'Casa'};
 const kindOf=c=>c.kind||(/casa/i.test(c.op||'')?'casa':'rapida');
 const estKwh=(b1,b2,op)=>{const cap=parseFloat(cfg.cap),k=$('cKind')?$('cKind').value:'rapida';return cap>0&&b2>b1?(b2-b1)*cap/100/(k!=='rapida'||/casa/i.test(op)?0.88:0.93):NaN};
@@ -817,7 +917,7 @@ let nzT=null,nzLast=-1;
 const NZS=['happy','zap','worry'];
 function nzOn(){return cfg.nimbo!==false}
 function nzClear(sv){NZS.forEach(c=>sv.classList.toggle(c,false))}
-function nzSay(t,st='happy',ms=6000){const n=$('nimbo');if(!n||!nzOn())return;n.classList.toggle('hid',false);const sv=n.querySelector('.nz');nzClear(sv);void sv.getBoundingClientRect();if(st)sv.classList.add(st);
+let hiT=null;function nzSay(t,st='happy',ms=6000){if(document.body.classList.contains('onhome')){const sv=document.querySelector('#inicio .nzbig');nzClear(sv);void sv.getBoundingClientRect();if(st)sv.classList.add(st);$('hiS').textContent=t.replace(/^¡Buen[a-z ]*!\s*/i,'');clearTimeout(hiT);hiT=setTimeout(()=>{nzClear(sv);renderHome()},ms);return}const n=$('nimbo');if(!n||!nzOn())return;n.classList.toggle('hid',false);const sv=n.querySelector('.nz');nzClear(sv);void sv.getBoundingClientRect();if(st)sv.classList.add(st);
  $('nzBub').innerHTML=esc(t)+'<small data-nzoff="1">Ocultar a Nimbo</small>';$('nzBub').classList.add('on');clearTimeout(nzT);nzT=setTimeout(()=>{$('nzBub').classList.toggle('on',false);nzClear(sv)},ms)}
 function nzTip(){let i;do i=Math.floor(Math.random()*NZ_TIPS.length);while(i===nzLast&&NZ_TIPS.length>1);nzLast=i;nzSay(NZ_TIPS[i],Math.random()<.5?'zap':'happy')}
 function nzInit(){$('nimbo').classList.toggle('hid',!nzOn());$('sNz').checked=nzOn()}
@@ -957,9 +1057,18 @@ let tPh=null;
 function showPh(){$('tPhBox').innerHTML=tPh?`<img class="tph" src="${tPh}" alt="Foto del viaje"><button type="button" class="ghost sm" id="tPhDel" style="margin-bottom:8px">Quitar foto</button>`:''}
 $('tPhoto').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const url=URL.createObjectURL(f),img=new Image();img.src=url;await img.decode();const sc=Math.min(1,640/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);tPh=c.toDataURL('image/jpeg',0.62);URL.revokeObjectURL(url);showPh();nzSay('¡Linda foto! Queda guardada con el viaje.','happy',3500)}catch(err){toast('No pude abrir la foto')}e.target.value=''});
 $('tPhBox').addEventListener('click',e=>{if(e.target.id==='tPhDel'){tPh=null;showPh()}});
+/* inicio y sub-pestañas */
+$('dSeg').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;document.querySelectorAll('#dSeg button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('[data-grp]').forEach(g=>g.hidden=g.dataset.grp!==b.dataset.g)});
+function openGrp(g){const b=document.querySelector(`#dSeg [data-g="${g}"]`);if(b)b.click()}
+$('homeAct').addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!a)return;const seg=document.querySelector(`.seg [data-seg="${a.dataset.go}"]`);if(seg)setTimeout(()=>seg.click(),0);if(a.dataset.go==='trip'&&!cfg.car){e.preventDefault();openCar()}});
+function renderHome(){const h=new Date().getHours(),g=h<12?'¡Buen día!':h<20?'¡Buenas tardes!':'¡Buenas noches!',o=LS.get('ongoing');
+ $('hiT').textContent=cfg.car?g:'¡Hola! Soy Nimbo';
+ $('hiS').textContent=!cfg.car?'Tu copiloto para manejar eléctrico sin sustos. Empecemos por tu auto.':o?`Estás en viaje desde el ${o.date.split('-').reverse().slice(0,2).join('/')}. Cuando llegues, anotalo.`:trips.length?`Tu ${cfg.car.n} rinde ${fmt(agg(trips).kpp,2)} km por cada 1 %. ¿A dónde vamos?`:`¿A dónde vamos con tu ${cfg.car.n}?`;
+ $('hmMain').innerHTML=!cfg.car?'Elegir mi auto<span>Toma 10 segundos</span>':o?'Llegué<span>Foto del tablero y listo</span>':'Salgo de viaje<span>Foto del tablero y listo</span>'}
+document.querySelector('#inicio .nzbig').addEventListener('click',()=>nzTip());
 /* load */
 trips=LS.get('trips')||[];charges=LS.get('charges')||[];
-cfg={...DEF,...(LS.get('cfg')||{})};ensurePlan();renderAll();if(!cfg.car)setTimeout(openCar,1500);nzInit();setTimeout(nzHello,cfg.car?2100:3400);renderAcc();if(sbS&&gar)setTimeout(()=>syncNow(true),800);if(P().wps){wps=[...P().wps];renderWps()}
+cfg={...DEF,...(LS.get('cfg')||{})};ensurePlan();renderAll();nzInit();setTimeout(nzHello,cfg.car?2100:3400);renderAcc();if(sbS&&gar)setTimeout(()=>syncNow(true),800);if(P().wps){wps=[...P().wps];renderWps()}
 $('store').textContent=sbS?'Datos en este celular y en la nube.':'Datos guardados en este celular. Activá la nube en Mi consumo para no perderlos y compartir el auto.';
 if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}})}
 }
