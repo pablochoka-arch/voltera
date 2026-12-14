@@ -397,6 +397,8 @@ nav a{font-size:11.5px;padding:6px 2px}
 <div class="row" style="margin-top:12px"><button class="ghost sm" id="copyCsv">Copiar como CSV</button></div>
 </div>
 <div data-grp="gast" hidden>
+<label class="pic" style="margin-top:4px">📷 Subir captura de tu app de cargas <input type="file" accept="image/*" id="cPic2"></label>
+<button type="button" class="ghost sm" id="cMan" style="width:100%;margin:0 0 6px">+ Anotar una carga a mano</button>
 <h2>Cargas y costos</h2>
 <div class="card vio" id="chgStats"></div>
 <div class="card" id="chgList"></div>
@@ -1066,6 +1068,8 @@ function renderHome(){const h=new Date().getHours(),g=h<12?'¡Buen día!':h<20?'
  $('hiS').textContent=!cfg.car?'Tu copiloto para manejar eléctrico sin sustos. Empecemos por tu auto.':o?`Estás en viaje desde el ${o.date.split('-').reverse().slice(0,2).join('/')}. Cuando llegues, anotalo.`:trips.length?`Tu ${cfg.car.n} rinde ${fmt(agg(trips).kpp,2)} km por cada 1 %. ¿A dónde vamos?`:`¿A dónde vamos con tu ${cfg.car.n}?`;
  $('hmMain').innerHTML=!cfg.car?'Elegir mi auto<span>Toma 10 segundos</span>':o?'Llegué<span>Foto del tablero y listo</span>':'Salgo de viaje<span>Foto del tablero y listo</span>'}
 document.querySelector('#inicio .nzbig').addEventListener('click',()=>nzTip());
+$('cPic2').addEventListener('change',e=>{if(!e.target.files[0])return;location.hash='registro';document.querySelector('.seg [data-seg="chg"]').click();$('cPic').files=e.target.files;$('cPic').dispatchEvent(new Event('change',{bubbles:true}));setTimeout(()=>$('cImp').scrollIntoView({behavior:'smooth'}),300)});
+$('cMan').onclick=()=>{location.hash='registro';document.querySelector('.seg [data-seg="chg"]').click()};
 /* load */
 trips=LS.get('trips')||[];charges=LS.get('charges')||[];
 cfg={...DEF,...(LS.get('cfg')||{})};ensurePlan();renderAll();nzInit();setTimeout(nzHello,cfg.car?2100:3400);renderAcc();if(sbS&&gar)setTimeout(()=>syncNow(true),800);if(P().wps){wps=[...P().wps];renderWps()}
