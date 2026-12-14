@@ -921,7 +921,7 @@ let hiT=null;function nzSay(t,st='happy',ms=6000){if(document.body.classList.con
  $('nzBub').innerHTML=esc(t)+'<small data-nzoff="1">Ocultar a Nimbo</small>';$('nzBub').classList.add('on');clearTimeout(nzT);nzT=setTimeout(()=>{$('nzBub').classList.toggle('on',false);nzClear(sv)},ms)}
 function nzTip(){let i;do i=Math.floor(Math.random()*NZ_TIPS.length);while(i===nzLast&&NZ_TIPS.length>1);nzLast=i;nzSay(NZ_TIPS[i],Math.random()<.5?'zap':'happy')}
 function nzInit(){$('nimbo').classList.toggle('hid',!nzOn());$('sNz').checked=nzOn()}
-$('nimbo').addEventListener('click',e=>{if(e.target.dataset.nzoff){cfg.nimbo=false;saveCfg();$('nzBub').classList.toggle('on',false);nzInit();toast('Nimbo se fue. Volvelo a llamar en Mi consumo');return}nzTip()});
+$('nimbo').addEventListener('click',e=>{if(e.target.dataset.nzoff){cfg.nimbo=false;saveCfg();$('nzBub').classList.toggle('on',false);nzInit();toast('Nimbo se fue. Volvelo a llamar en Mi auto → Auto y nube');return}nzTip()});
 $('sNz').addEventListener('change',()=>{cfg.nimbo=$('sNz').checked;saveCfg();nzInit();if(cfg.nimbo)nzSay('¡Volví! Tocame cuando quieras un consejo.','zap')});
 function nzHello(){if(!nzOn())return;const h=new Date().getHours(),g=h<12?'¡Buen día!':h<20?'¡Buenas tardes!':'¡Buenas noches!',first=!LS.get('nzSeen');LS.set('nzSeen',1);
  const o=LS.get('ongoing');nzSay(first?g+' Soy Nimbo, tu copiloto medio Zeus. Tocame y te tiro un consejo.':o?g+' Seguís en viaje: cuando llegues, anotalo y te digo cómo te fue.':g+' ¿A dónde vamos hoy?',first?'zap':'happy',first?8000:5000)}
@@ -1069,7 +1069,7 @@ document.querySelector('#inicio .nzbig').addEventListener('click',()=>nzTip());
 /* load */
 trips=LS.get('trips')||[];charges=LS.get('charges')||[];
 cfg={...DEF,...(LS.get('cfg')||{})};ensurePlan();renderAll();nzInit();setTimeout(nzHello,cfg.car?2100:3400);renderAcc();if(sbS&&gar)setTimeout(()=>syncNow(true),800);if(P().wps){wps=[...P().wps];renderWps()}
-$('store').textContent=sbS?'Datos en este celular y en la nube.':'Datos guardados en este celular. Activá la nube en Mi consumo para no perderlos y compartir el auto.';
+$('store').textContent=sbS?'Datos en este celular y en la nube.':'Datos guardados en este celular. Activá la nube en Mi auto para no perderlos y compartir el auto.';
 if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}})}
 }
 </script>
