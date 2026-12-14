@@ -149,11 +149,51 @@ header{background:#4a22c9!important}
 #toast{background:#2bff88;color:#06361b}
 .leaflet-popup-content{color:#0f1222}.leaflet-popup-content a{color:#6b3ff2}
 @media(min-width:600px){body{outline:0}}
+#splash{position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 42%,#8a63ff 0,#6b3ff2 35%,#3d1aa8 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;color:#fff;transition:opacity .55s,visibility .55s}
+#splash.off{opacity:0;visibility:hidden}
+#splash b{font:800 30px/1 "Plus Jakarta Sans",sans-serif;letter-spacing:.32em;padding-left:.32em;animation:sIn 1.1s cubic-bezier(.2,.8,.2,1) both}
+#splash i{display:block;width:120px;height:3px;border-radius:2px;background:linear-gradient(90deg,transparent,#2bff88,transparent);background-size:200% 100%;animation:sBar 1s linear infinite}
+@keyframes sIn{from{opacity:0;letter-spacing:.9em;filter:blur(6px)}to{opacity:1}}
+@keyframes sBar{from{background-position:200% 0}to{background-position:-200% 0}}
+.tlogo circle{filter:drop-shadow(0 0 3px #2bff88)}
+#hLogo{cursor:pointer}
+.hcar{margin-left:auto;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:6px 12px;min-height:0;letter-spacing:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#4a22c9;border-radius:16px;padding:5px;margin:0 0 12px}
+.seg button{background:transparent;color:#fff;min-height:42px;border-radius:12px;font-weight:700}
+.seg button.on{background:#2bff88;color:#1a0b4d}
+#carSheet{position:fixed;inset:0;z-index:9000;background:rgba(20,8,60,.72);display:flex;align-items:flex-end;justify-content:center}
+#carSheet[hidden]{display:none}
+#carSheet>div{background:#4a22c9;color:#fff;width:100%;max-width:430px;border-radius:24px 24px 0 0;padding:20px 16px calc(22px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+.carl{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.carl button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:#5a2fe0;color:#fff;border-radius:14px;padding:10px 14px;min-height:52px;font-weight:700}
+.carl button span{font-weight:500;font-size:12.5px;opacity:.8;text-align:right}
+.carl button.on{background:#2bff88;color:#1a0b4d}
+.chg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.chg:last-child{border:0}.chg .k{font-weight:800;text-align:right}
+.here{display:flex;gap:6px;margin-top:8px}.here input{min-height:40px;width:7em}
+.ok{background:rgba(43,255,136,.16)!important}
+
 </style>
 </head>
 <body>
+<div id="splash"><svg id="sLogo" class="tlogo" width="150" height="150" viewBox="0 0 64 64"></svg><b>VOLTERA</b><i></i></div>
+<div id="carSheet" hidden><div>
+<h2 style="margin:0 0 4px;color:#fff">¿Qué auto tenés?</h2>
+<p class="muted" style="margin:0 0 10px">VOLTERA arranca con los datos del fabricante y después aprende de tus tramos reales.</p>
+<input id="carQ" placeholder="Buscar marca o modelo" aria-label="Buscar auto">
+<div class="carl" id="carList"></div>
+<details style="margin-top:12px"><summary style="font-weight:700;cursor:pointer;min-height:36px">Mi auto no está (cargarlo a mano)</summary>
+<div class="grid" style="margin-top:8px">
+<label>Nombre<input id="mcN" placeholder="Marca y modelo"></label>
+<label>Batería útil kWh<input id="mcC" type="number" inputmode="decimal" step="0.1"></label>
+<label>Consumo en ruta kWh/100 km<input id="mcK" type="number" inputmode="decimal" step="0.1" placeholder="ej. 19"></label>
+<label>Carga rápida máx. kW<input id="mcD" type="number" inputmode="numeric" placeholder="ej. 80"></label>
+<label>Conector rápido<select id="mcX"><option value="ccs2">CCS2</option><option value="chademo">CHAdeMO</option><option value="ac">Solo AC (Tipo 2)</option></select></label>
+</div><button class="sm" id="mcGo" style="width:100%;margin-top:10px">Usar este auto</button></details>
+<button class="ghost sm" id="carClose" style="width:100%;margin-top:12px">Cerrar</button>
+</div></div>
 <header class="vio"><div class="wrap">
-<h1 style="display:flex;align-items:center;gap:10px"><svg width="40" height="40" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#6b3ff2"/><line x1="14.00" y1="43.25" x2="50.00" y2="47.75" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><line x1="50.00" y1="47.75" x2="38.75" y2="16.25" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><line x1="38.75" y1="16.25" x2="14.00" y2="43.25" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><line x1="14.00" y1="43.25" x2="29.75" y2="34.25" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><line x1="50.00" y1="47.75" x2="29.75" y2="34.25" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><line x1="38.75" y1="16.25" x2="29.75" y2="34.25" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><circle cx="14.00" cy="43.25" r="3.6" fill="#2bff88"/><circle cx="50.00" cy="47.75" r="3.6" fill="#2bff88"/><circle cx="38.75" cy="16.25" r="3.6" fill="#2bff88"/><circle cx="29.75" cy="34.25" r="3.6" fill="#2bff88"/></svg><span style="font-weight:800;letter-spacing:.12em">VOLTERA</span></h1>
+<h1 style="display:flex;align-items:center;gap:10px"><svg id="hLogo" class="tlogo" width="44" height="44" viewBox="0 0 64 64" aria-label="VOLTERA"></svg><span style="font-weight:800;letter-spacing:.12em">VOLTERA</span><button type="button" class="hcar" id="hCar">Elegí tu auto</button></h1>
 <div class="hero">
 <div><b class="num" id="hKpp">–</b><span>km por 1 % medido</span></div>
 <div><b class="num" id="hRange">–</b><span>km al 100 % a 130</span></div>
@@ -165,7 +205,23 @@ header{background:#4a22c9!important}
 
 <section id="registro">
 <div class="card vio" id="onCard"></div>
-<h2>Nuevo tramo</h2>
+<div class="seg" role="tablist"><button type="button" class="on" data-seg="trip">Anotar tramo</button><button type="button" data-seg="chg">Anotar carga</button></div>
+<form id="fChg" class="card" hidden>
+<div class="grid">
+<label>Fecha<input type="date" id="cDate" required></label>
+<label>Lugar<input id="cPlace" placeholder="ej. UTE Treinta y Tres"></label>
+<label>Operador<input id="cOp" list="opList" placeholder="UTE, Casa…"></label>
+<label>Moneda<select id="cCur"><option>UYU</option><option>BRL</option><option>ARS</option><option>USD</option></select></label>
+<label>Batería antes %<input type="number" inputmode="numeric" id="cB1" min="0" max="100" required></label>
+<label>Batería después %<input type="number" inputmode="numeric" id="cB2" min="0" max="100" required></label>
+<label>kWh cargados<input type="number" inputmode="decimal" step="0.01" id="cKwh" placeholder="auto"></label>
+<label>Costo total<input type="number" inputmode="decimal" step="0.01" id="cCost" placeholder="0 = gratis"></label>
+</div>
+<datalist id="opList"><option>Casa</option><option>UTE</option><option>Zletric</option><option>Equatorial</option><option>CPFL</option><option>EDP</option><option>Shell Recharge</option><option>Tupinambá</option><option>YPF</option><option>Enel X</option><option>Gratis</option></datalist>
+<div class="live" id="cLive">Completá la batería antes y después.</div>
+<button type="submit" style="width:100%;margin-top:12px">Guardar carga</button>
+</form>
+<h2 id="tHead">Nuevo tramo</h2>
 <form id="fTrip" class="card">
 <div class="grid">
 <label>Fecha<input type="date" id="tDate" required></label>
@@ -193,6 +249,7 @@ header{background:#4a22c9!important}
 
 <section id="datos">
 <h2 id="dHead">Tu consumo</h2>
+<div class="card vio" id="carCard"></div>
 <div class="card vio" id="model"></div>
 <div class="card" id="cats"></div>
 <div class="card">
@@ -200,13 +257,17 @@ header{background:#4a22c9!important}
 <label>Batería útil kWh<input type="number" inputmode="decimal" step="0.1" id="sCap" placeholder="sin confirmar"></label>
 <label>Reserva mínima %<input type="number" inputmode="numeric" id="sRes"></label>
 <label>Margen de seguridad %<input type="number" inputmode="numeric" id="sMar"></label>
-<label>Precio kWh $<input type="number" inputmode="decimal" step="0.01" id="sKwhP" placeholder="ej. 7,5"></label>
+<label>kWh en casa $<input type="number" inputmode="decimal" step="0.01" id="sKwhP" placeholder="ej. 7,5"></label>
+<label>kWh carga rápida $<input type="number" inputmode="decimal" step="0.01" id="sKwhR" placeholder="auto con tus cargas"></label>
 <label>Precio nafta $/l<input type="number" inputmode="decimal" step="0.01" id="sNafP"></label>
 <label>Nafta equiv. l/100 km<input type="number" inputmode="decimal" step="0.1" id="sNafL"></label>
 </div>
 <p class="muted" id="kwhOut" style="margin:10px 0 0"></p>
 </div>
 <div class="card"><p style="margin:0 0 8px"><b>Respaldo y otros dispositivos</b></p><p class="muted" style="margin:0 0 8px">Los datos viven en este celular. Copiá el respaldo y pegalo en otro dispositivo para pasarlos.</p><div class="row"><button class="ghost sm" id="bCopy">Copiar respaldo</button><button class="ghost sm" id="bShow">Pegar respaldo</button></div><div id="bBox" hidden><textarea id="bTxt" style="margin-top:8px" placeholder="Pegá acá el respaldo"></textarea><button class="sm" id="bLoad" style="margin-top:8px">Importar</button></div></div>
+<h2>Cargas y costos</h2>
+<div class="card vio" id="chgStats"></div>
+<div class="card" id="chgList"></div>
 <h2>Evolución</h2>
 <div class="card" id="evo"></div>
 <h2>Tramos registrados</h2>
@@ -290,10 +351,21 @@ const ROUTES={
  poa_chuy:{name:'Porto Alegre vía Chuy',stops:()=>[...UY1,...RS1]},
  bc_chuy:{name:'Balneário Camboriú vía Chuy',stops:()=>[...UY1,...RS1,...SC(0),R('Balneário Camboriú',1410,-26.991,-48.635)]}
 };
-const DEF={cap:'',res:15,mar:10,kwhP:'',nafP:'',nafL:7,plans:[],cur:null};
+const DEF={cap:'',res:15,mar:10,kwhP:'',kwhR:'',nafP:'',nafL:7,plans:[],cur:null,car:null};
+/* catálogo: [nombre, kWh útiles, kWh/100 km a ~130 km/h (estimado), carga rápida máx kW, conector] */
+const CARS=[['BYD Dolphin Mini',38,17,40,'ccs2'],['BYD Dolphin',44.9,18,60,'ccs2'],['BYD Dolphin Plus',60.5,18.5,88,'ccs2'],['BYD Yuan Pro',45.1,19.5,60,'ccs2'],['BYD Yuan Plus / Atto 3',60.5,21,88,'ccs2'],['BYD Seal',82.5,19.5,150,'ccs2'],['BYD Han',85.4,20.5,120,'ccs2'],['BYD Tan',108.8,27,110,'ccs2'],
+['GWM Ora 5',58,19,80,'ccs2'],['GWM Ora 03',63,19.5,64,'ccs2'],['GWM Ora 03 (48 kWh)',48,19,60,'ccs2'],
+['Renault Kwid E-Tech',26.8,16.5,30,'ccs2'],['Renault Zoe',52,19,50,'ccs2'],['Renault Megane E-Tech',60,19.5,130,'ccs2'],
+['JAC E-JS1',30.2,16,40,'ccs2'],['JAC E-JS4',55,20,60,'ccs2'],['Chevrolet Spark EUV',42,17.5,50,'ccs2'],['Chevrolet Bolt EUV',65,20,55,'ccs2'],
+['Peugeot e-208',46,18.5,100,'ccs2'],['Peugeot e-2008',46,20,100,'ccs2'],['Citroën ë-C3',44,18,100,'ccs2'],['Fiat 500e',37.3,17.5,85,'ccs2'],
+['Volvo EX30',64,19.5,153,'ccs2'],['Volvo XC40 / EX40',75,24,150,'ccs2'],['BMW iX1',64.8,20,130,'ccs2'],['Mini Cooper E',36.6,17,75,'ccs2'],
+['Tesla Model 3',57.5,15.5,170,'ccs2'],['Tesla Model Y',60,17.5,170,'ccs2'],['Hyundai Kona Electric',64,18,77,'ccs2'],['Kia EV6',77.4,20,230,'ccs2'],
+['Nissan Leaf 40 kWh',39,18,46,'chademo'],['MG4',61.7,19,135,'ccs2'],['Zeekr X',66,20,150,'ccs2'],['Leapmotor C10',69.9,21,84,'ccs2'],['GAC Aion Y',63.2,19,80,'ccs2']]
+ .map(([n,cap,cons,dc,conn])=>({id:n.toLowerCase().replace(/[^a-z0-9]+/g,'-'),n,cap,cons,dc,conn}));
+const CONN={ccs2:[33,25,1036],chademo:[2,1,25,1036],ac:[25,1036,1]};
 const PDEF={v:120,pax:1,roof:'no',ac:'ac',wind:'',kg:0,temp:'',rain:false,pstart:95,pto:85};
 const NEWPLAN=(name,stops)=>({id:'p'+Date.now(),name,...PDEF,stops});
-let trips=[],cfg={...DEF},editing=null;
+let trips=[],charges=[],cfg={...DEF},editing=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(n,d=1)=>Number.isFinite(n)?n.toLocaleString('es-UY',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
@@ -322,12 +394,12 @@ const fm=(c,v)=>factors(c,v).reduce((m,x)=>m*x[1],1);
 const tv=t=>+t.v||SPDV[t.spd]||100;
 const km=t=>t.o2-t.o1, pct=t=>t.b1-t.b2, kpp=t=>pct(t)>0?km(t)/pct(t):NaN;
 function agg(list){const K=list.reduce((a,t)=>a+km(t),0),P=list.reduce((a,t)=>a+pct(t),0);return{n:list.length,km:K,p:P,kpp:P>0?K/P:NaN}}
-function base(){const ok=trips.filter(t=>pct(t)>0&&km(t)>0);if(!ok.length)return{kpp:3.0,n:0};
+function base(){const ok=trips.filter(t=>pct(t)>0&&km(t)>0);if(!ok.length)return{kpp:cfg.car?cfg.car.cap/cfg.car.cons:3.0,n:0};
  const K=ok.reduce((a,t)=>a+km(t),0),P=ok.reduce((a,t)=>a+pct(t)/(sp(tv(t))*fm(t,tv(t))),0);return{kpp:K/P,n:ok.length}}
 const predict=(c,v)=>base().kpp/(sp(v)*fm(c,v));
 
 function hero(){const all=agg(trips),b=base();
- $('hKpp').textContent=all.n?fmt(all.kpp,2):'–';$('hRange').textContent=b.n?Math.round(b.kpp*100):'–';
+ $('hKpp').textContent=all.n?fmt(all.kpp,2):'–';$('hRange').textContent=b.n||cfg.car?Math.round(b.kpp*100):'–';
  const p=P(),k=predict(p,p.v)*(1-cfg.mar/100);$('hPlan').textContent=Math.round(k*(p.pto-cfg.res))}
 
 /* plans */
@@ -339,26 +411,27 @@ const P=()=>{ensurePlan();return cfg.plans.find(p=>p.id===cfg.cur)};
 
 /* simulation: greedy, charges only where kW>0 at the farthest reachable charger */
 function sim(pl){
- const eff=predict(pl,pl.v)*(1-cfg.mar/100),res=+cfg.res,to=+pl.pto,start=+pl.pstart,cap=parseFloat(cfg.cap)||60;
- const st=[...pl.stops].sort((a,c)=>a.km-c.km),L=st.length-1,arr=[],chg={},warn=[];let pos=0,bat=start,pctAdded=0,chH=0,g=0;
- if(L<1)return{st,arr,chg,cm:{},warn,eff,charges:0,pctAdded:0,driveH:0,chH:0,total:0,feasible:true,start,res,to};
- const ok=(i,j,b)=>b-(st[j].km-st[i].km)/eff>=res;const cm={};
- const chargeTime=(from,toP,kw)=>{const p=Math.max(1,Math.min(+kw||50,120))*0.85,low=Math.max(0,Math.min(toP,80)-from),hi=Math.max(0,toP-Math.max(from,80));return (low*cap/100)/p+(hi*cap/100)/(p*0.45)};
+ const eff=predict(pl,pl.v)*(1-cfg.mar/100),res=+cfg.res,to=+pl.pto,cap=parseFloat(cfg.cap)||60;let start=+pl.pstart;
+ const st=[...pl.stops].sort((a,c)=>a.km-c.km);if(pl.re){const k0=st.findIndex(x=>x.km>=pl.re.km);if(k0>0){st.splice(0,k0);start=+pl.re.p}}
+ const L=st.length-1,mass=1750+(Math.max(1,+pl.pax||1)-1)*75+(+pl.kg||0),el=(i,k)=>{if(st[i].ele==null||st[k].ele==null)return 0;const dh=st[k].ele-st[i].ele,kwh=dh*mass*9.81/3.6e6;return(dh>0?kwh:kwh*0.6)/cap*100},D=(i,k)=>(st[k].km-st[i].km)/eff+el(i,k),kwhAt={},arr=[],chg={},warn=[];let pos=0,bat=start,pctAdded=0,chH=0,g=0;
+ if(L<1)return{st,arr,chg,cm:{},kwhAt:{},warn,eff,charges:0,pctAdded:0,driveH:0,chH:0,total:0,feasible:true,start,res,to};
+ const ok=(i,j,b)=>b-D(i,j)>=res;const cm={};
+ const chargeTime=(from,toP,kw)=>{const p=Math.max(1,Math.min(+kw||50,(cfg.car&&+cfg.car.dc)||120))*0.85,low=Math.max(0,Math.min(toP,80)-from),hi=Math.max(0,toP-Math.max(from,80));return (low*cap/100)/p+(hi*cap/100)/(p*0.45)};
  while(pos<L&&g++<300){
-  if(ok(pos,L,bat)){for(let k=pos+1;k<=L;k++)arr[k]=bat-(st[k].km-st[pos].km)/eff;break}
+  if(ok(pos,L,bat)){for(let k=pos+1;k<=L;k++)arr[k]=bat-D(pos,k);break}
   let j=-1,jf=-1;const rng=(bat-res)*eff;for(let k=pos+1;k<L;k++){if(!ok(pos,k,bat))break;if(+st[k].kw>0){j=k;if(+st[k].kw>=50&&st[k].km-st[pos].km>=0.55*rng)jf=k}}if(jf>=0&&+st[j].kw<50)j=jf;
   if(j<0){
-   if(+st[pos].kw>0&&bat<to&&chg[pos]==null){const tg=to;cm[pos]=chargeTime(bat,tg,st[pos].kw)*60;chH+=cm[pos]/60;pctAdded+=tg-bat;chg[pos]=tg;bat=tg;continue}
+   if(+st[pos].kw>0&&bat<to&&chg[pos]==null){const tg=to;cm[pos]=chargeTime(bat,tg,st[pos].kw)*60;chH+=cm[pos]/60;pctAdded+=tg-bat;kwhAt[pos]=(tg-bat)*cap/100;chg[pos]=tg;bat=tg;continue}
    let nx=-1;for(let k=pos+1;k<=L;k++)if(+st[k].kw>0||k===L){nx=k;break}
    warn.push(`<b>${esc(st[pos].n)} → ${esc(st[nx].n)}</b>: ${st[nx].km-st[pos].km} km sin cargador marcado. Con ${Math.round(bat)} % te alcanza para ~${Math.max(0,Math.round((bat-res)*eff))} km a ${pl.v} km/h. Bajá la velocidad, cargá al 100 % o sumá un cargador intermedio.`);
-   for(let k=pos+1;k<=nx;k++)arr[k]=bat-(st[k].km-st[pos].km)/eff;bat=arr[nx];pos=nx;
-   if(pos<L&&+st[pos].kw>0){const tg=to;cm[pos]=chargeTime(Math.max(bat,0),tg,st[pos].kw)*60;chH+=cm[pos]/60;pctAdded+=tg-Math.max(bat,0);chg[pos]=tg;bat=tg}
+   for(let k=pos+1;k<=nx;k++)arr[k]=bat-D(pos,k);bat=arr[nx];pos=nx;
+   if(pos<L&&+st[pos].kw>0){const tg=to;cm[pos]=chargeTime(Math.max(bat,0),tg,st[pos].kw)*60;chH+=cm[pos]/60;pctAdded+=tg-Math.max(bat,0);kwhAt[pos]=(tg-Math.max(bat,0))*cap/100;chg[pos]=tg;bat=tg}
    continue}
-  for(let k=pos+1;k<=j;k++)arr[k]=bat-(st[k].km-st[pos].km)/eff;pos=j;bat=arr[j];
-  const need=Math.ceil(res+(st[L].km-st[j].km)/eff+3),tg=Math.max(bat,need<=to?need:to);
-  cm[j]=chargeTime(bat,tg,st[j].kw)*60;chH+=cm[j]/60;pctAdded+=tg-bat;chg[j]=tg;bat=tg}
+  for(let k=pos+1;k<=j;k++)arr[k]=bat-D(pos,k);pos=j;bat=arr[j];
+  const need=Math.ceil(res+D(j,L)+3),tg=Math.max(bat,need<=to?need:to);
+  cm[j]=chargeTime(bat,tg,st[j].kw)*60;chH+=cm[j]/60;pctAdded+=tg-bat;kwhAt[j]=(tg-bat)*cap/100;chg[j]=tg;bat=tg}
  const total=st[L].km-st[0].km;
- return{st,arr,chg,cm,warn,eff,charges:Object.keys(chg).length,pctAdded,driveH:Math.max(pl.durH||0,total/(pl.v*0.92)),chH:chH+Object.keys(chg).length*0.1,total,feasible:!warn.length,start,res,to,capAssumed:!parseFloat(cfg.cap)}}
+ return{st,arr,chg,cm,kwhAt,warn,eff,charges:Object.keys(chg).length,pctAdded,driveH:Math.max(pl.durH||0,total/(pl.v*0.92)),chH:chH+Object.keys(chg).length*0.1,total,feasible:!warn.length,start,res,to,capAssumed:!parseFloat(cfg.cap)}}
 
 function links(s){const q=s.la!=null&&s.la<-33.6&&s.lo<-53.4||['Río Branco','Treinta y Tres','Minas','José P. Varela'].includes(s.n)?'cargador vehículo eléctrico':'carregador veículo elétrico';
  if(s.la==null)return`<a href="https://www.google.com/maps/search/${encodeURIComponent('cargador auto eléctrico '+s.n)}">Cargadores en Google Maps</a><a href="https://www.plugshare.com/">PlugShare</a>`;
@@ -386,15 +459,16 @@ function sawSvg(r){const st=r.st,L=st.length-1;if(L<1)return'';const W=360,H=120
 
 function renderPlan(){
  const pl=P(),r=sim(pl),b=base();
- $('pBasis').textContent=`Tu base: ${fmt(b.kpp,2)} km/% a 130 km/h (${b.n?'limpiado de '+b.n+' tramos':'sin datos, valor supuesto'}). Con estas condiciones a ${pl.v} km/h: ${fmt(predict(pl,pl.v),2)} km/%, ${fmt(r.eff,2)} con ${cfg.mar} % de margen. Entre cargas rendís hasta ${Math.round((pl.pto-cfg.res)*r.eff)} km.`;
+ $('pBasis').textContent=`Tu base: ${fmt(b.kpp,2)} km/% a 130 km/h (${b.n?'limpiado de '+b.n+' tramos':cfg.car?'sin tramos: dato estimado del '+esc(cfg.car.n):'sin datos, valor supuesto'}). Con estas condiciones a ${pl.v} km/h: ${fmt(predict(pl,pl.v),2)} km/%, ${fmt(r.eff,2)} con ${cfg.mar} % de margen. Entre cargas rendís hasta ${Math.round((pl.pto-cfg.res)*r.eff)} km.`;
  const f=factors(pl,pl.v);$('pFac').innerHTML=f.length?f.map(x=>`<span>${esc(x[0])} ${x[1]>1?'+':''}${Math.round((x[1]-1)*100)} %</span>`).join(''):'';
  $('pTitle').textContent=pl.name;$('cSum').textContent=' · '+pl.v+' km/h · '+pl.pax+' pers.'+(pl.roof!=='no'?' · '+ROOF[pl.roof]:'')+(+pl.kg?' · +'+pl.kg+' kg':'');
  drawPlanMap(pl,r);
- $('pWarn').innerHTML=`<div class="card mapc vio" style="padding:14px 10px"><div class="sum"><div><b>${r.total}</b><span>km</span></div><div><b>${r.charges}</b><span>carga${r.charges!==1?'s':''}</span></div><div><b>${hm(r.driveH+r.chH)}</b><span>${hm(r.chH)} cargando</span></div></div>${pl.geo?'':mapSvg(r)}${sawSvg(r)}<div class="row" style="margin:8px 4px"><button class="sm" id="navGo" style="flex:1">Navegar en Google Maps</button><button class="ghost sm" id="shareGo">Compartir</button></div><p class="muted" style="margin:4px 6px 4px">Verde = cargar ahí. Tiempo con ${r.capAssumed?'60 kWh supuestos':fmt(+cfg.cap,1)+' kWh'} y la potencia de cada cargador.</p></div>`+r.warn.map(w=>`<div class="alert">${w}</div>`).join('');
+ $('pWarn').innerHTML=`<div class="card mapc vio" style="padding:14px 10px"><div class="sum"><div><b>${r.total}</b><span>km</span></div><div><b>${r.charges}</b><span>carga${r.charges!==1?'s':''}</span></div><div><b>${hm(r.driveH+r.chH)}</b><span>${hm(r.chH)} cargando</span></div></div>${pl.geo?'':mapSvg(r)}${sawSvg(r)}${eleSvg(pl)}${costHtml(pl,r)}<div class="row" style="margin:8px 4px"><button class="sm" id="navGo" style="flex:1">Navegar en Google Maps</button><button class="ghost sm" id="shareGo">Compartir</button></div><p class="muted" style="margin:4px 6px 4px">${pl.asc!=null?'Altimetría incluida en el consumo. ':''}Verde = cargar ahí. Tiempo con ${r.capAssumed?'60 kWh supuestos':fmt(+cfg.cap,1)+' kWh'} y la potencia de cada cargador.</p></div>`+r.warn.map(w=>`<div class="alert">${w}</div>`).join('');
+ if(pl.re)$('pWarn').insertAdjacentHTML('afterbegin',`<div class="note ok">Recalculado desde km ${esc(pl.re.km)} con ${esc(pl.re.p)} %. <button class="ghost sm" data-reoff="1" style="margin-left:6px">Volver al plan</button></div>`);
  const st=r.st;
  const Lx=st.length-1,showI=i=>!pl.auto||i===0||i===Lx||r.chg[i]!=null;let lastShown=0;
  $('plan').innerHTML=st.length?st.map((s,i)=>{if(!showI(i))return'';const prev=pl.auto?st[lastShown]:st[i-1];lastShown=i;const a=r.arr[i],ch=r.chg[i]!=null,bad=a!=null&&a<r.res;
-  return`<div class="leg"><div><div class="dot${ch?' ch':''}"></div></div><div class="stop"><h3>${esc(s.n)} <span class="muted">· km ${esc(s.km)}${+s.kw>0?' · '+esc(s.kw)+' kW':' · sin cargador'}</span></h3>${i>0&&prev?`<div class="muted">${s.km-prev.km} km desde ${esc(prev.n)}${s.op?' · '+esc(s.op):''}</div>`:''}<div class="batt">${i>0?(a!=null?`<span class="pill${bad?' bad':''}">llegás con ${Math.round(a)} %</span>`:''):`<span class="pill">salís con ${r.start} %</span>`}${ch?`<span class="pill ch">cargar a ${Math.round(r.chg[i])} % (+${Math.round(r.chg[i]-Math.max(0,i?a:r.start))} %)</span><span class="pill">~${Math.round((r.cm[i]||0)+6)} min</span>`:''}</div><div class="links">${links(s)}</div></div></div>`}).join(''):'<p class="muted">Agregá origen y paradas abajo.</p>';
+  return`<div class="leg"><div><div class="dot${ch?' ch':''}"></div></div><div class="stop"><h3>${esc(s.n)} <span class="muted">· km ${esc(s.km)}${+s.kw>0?' · '+esc(s.kw)+' kW':' · sin cargador'}</span></h3>${i>0&&prev?`<div class="muted">${s.km-prev.km} km desde ${esc(prev.n)}${s.op?' · '+esc(s.op):''}</div>`:''}<div class="batt">${i>0?(a!=null?`<span class="pill${bad?' bad':''}">llegás con ${Math.round(a)} %</span>`:''):`<span class="pill">salís con ${r.start} %</span>`}${ch?`<span class="pill ch">cargar a ${Math.round(r.chg[i])} % (+${Math.round(r.chg[i]-Math.max(0,i?a:r.start))} %)</span><span class="pill">~${Math.round((r.cm[i]||0)+6)} min</span>`:''}</div><div class="links">${links(s)}</div>${i>0&&i<Lx?`<button class="ghost sm" data-here="${esc(s.km)}">Estoy acá: recalcular</button>`:''}</div></div>`}).join(''):'<p class="muted">Agregá origen y paradas abajo.</p>';
  $('sList').innerHTML=st.map((s,i)=>`<div class="srow"><input data-f="n" data-i="${i}" value="${esc(s.n)}" aria-label="Parada"><input data-f="km" data-i="${i}" type="number" inputmode="numeric" value="${esc(s.km)}" aria-label="Km"><input data-f="kw" data-i="${i}" type="number" inputmode="numeric" value="${esc(s.kw)}" aria-label="kW"><button data-sd="${i}" aria-label="Quitar">✕</button></div>`).join('');
  document.querySelectorAll('.chips').forEach(c=>c.querySelectorAll('button').forEach(b=>b.classList.toggle('on',String(pl[c.dataset.k])===b.dataset.val)));
  renderCmp()}
@@ -423,7 +497,7 @@ function renderData(){
   return`<div class="trip"><div><b>${esc(t.name||'Tramo')}</b><div class="muted">${esc(t.date)} · ${fmt(km(t),0)} km · ${esc(t.b1)}→${esc(t.b2)} % · ${tv(t)} km/h · ${esc(t.pax||1)} pers.${f?' · '+esc(f):''}</div>${t.notes?`<div class="muted">${esc(t.notes)}</div>`:''}<div class="muted" style="color:${Math.abs(dv)<4?'var(--mute)':dv>0?'var(--ok)':'var(--warn)'}">Previsto ${fmt(pr,2)} · real ${dv>0?'+':''}${fmt(dv,0)} %</div><div class="row" style="margin-top:6px"><button class="ghost sm" data-ed="${esc(t.id)}">Editar</button><button class="ghost sm" data-del="${esc(t.id)}">Borrar</button></div></div><div class="k">${fmt(kpp(t),2)}<small>km/%</small></div></div>`}).join(''):'<p class="muted">Sin tramos.</p>'}
 
 function renderAll(){hero();renderData();renderPlan();
- $('sCap').value=cfg.cap;$('sRes').value=cfg.res;$('sMar').value=cfg.mar;$('sKwhP').value=cfg.kwhP;$('sNafP').value=cfg.nafP;$('sNafL').value=cfg.nafL;
+ $('sCap').value=cfg.cap;$('sRes').value=cfg.res;$('sMar').value=cfg.mar;$('sKwhP').value=cfg.kwhP;$('sKwhR').value=cfg.kwhR||'';renderCar();renderCharges();$('sNafP').value=cfg.nafP;$('sNafL').value=cfg.nafL;
  const pl=P();$('pSel').innerHTML=cfg.plans.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');$('pSel').value=pl.id;
  if(document.activeElement!==$('pName'))$('pName').value=pl.name;$('pKg').value=pl.kg||'';$('pTemp').value=pl.temp;$('pStart').value=pl.pstart;$('pTo').value=pl.pto;$('pRain').checked=!!pl.rain}
 
@@ -457,7 +531,7 @@ $('copyCsv').onclick=async()=>{const h='fecha,tramo,odo_ini,odo_fin,bat_ini,bat_
 
 /* settings + plan inputs */
 const bind=(id,key,num)=>$(id).addEventListener('input',()=>{const v=$(id).value;cfg[key]=num?(v===''?DEF[key]:+v):v;saveCfg();hero();renderData();renderPlan()});
-bind('sCap','cap',false);bind('sRes','res',true);bind('sMar','mar',true);bind('sKwhP','kwhP',false);bind('sNafP','nafP',false);bind('sNafL','nafL',true);
+bind('sCap','cap',false);bind('sRes','res',true);bind('sMar','mar',true);bind('sKwhP','kwhP',false);bind('sKwhR','kwhR',false);bind('sNafP','nafP',false);bind('sNafL','nafL',true);
 const pb=(id,key)=>$(id).addEventListener('input',()=>{const v=$(id).value;P()[key]=key==='temp'?v:(v===''?PDEF[key]:+v);saveCfg();hero();renderPlan()});
 pb('pStart','pstart');pb('pTo','pto');pb('pKg','kg');pb('pTemp','temp');
 $('pRain').addEventListener('change',()=>{P().rain=$('pRain').checked;saveCfg();hero();renderPlan()});
@@ -475,12 +549,12 @@ $('sAdd').onclick=()=>{const st=[...P().stops];const last=st.length?Math.max(...
 
 /* ---------- live data: OSM, OSRM, Open Charge Map ---------- */
 const OCM_KEY='03f063dc-b7e6-4391-ad40-126b30b9fb9a';
-const OK_CONN=[33,25,1036];
+const okConn=()=>CONN[(cfg.car&&cfg.car.conn)||'ccs2'];
 const hav=(a,b)=>{const R=6371,t=Math.PI/180,dl=(b[0]-a[0])*t,dn=(b[1]-a[1])*t,x=Math.sin(dl/2)**2+Math.cos(a[0]*t)*Math.cos(b[0]*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 function enc(pts){let o='',pl=0,pn=0;const e=v=>{v=v<0?~(v<<1):v<<1;let r='';while(v>=0x20){r+=String.fromCharCode((0x20|(v&0x1f))+63);v>>=5}return r+String.fromCharCode(v+63)};for(const[la,lo]of pts){const a=Math.round(la*1e5),b=Math.round(lo*1e5);o+=e(a-pl)+e(b-pn);pl=a;pn=b}return o}
 async function jget(u,ms=25000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
 async function geocode(q){const j=await jget('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=es&q='+encodeURIComponent(q));if(!j.length)throw new Error('No encontré "'+q+'"');return{la:+j[0].lat,lo:+j[0].lon,n:q.split(',')[0].trim()}}
-function chInfo(c){const cons=(c.Connections||[]).filter(x=>!x.ConnectionTypeID||OK_CONN.includes(x.ConnectionTypeID));const kw=Math.max(0,...cons.map(x=>+x.PowerKW||0));const st=c.StatusTypeID;return{ok:cons.length>0&&![100,150,200,210].includes(st),kw:kw||(cons.length?7:0),cons}}
+function chInfo(c){const cons=(c.Connections||[]).filter(x=>!x.ConnectionTypeID||okConn().includes(x.ConnectionTypeID));const kw=Math.max(0,...cons.map(x=>+x.PowerKW||0));const st=c.StatusTypeID;return{ok:cons.length>0&&![100,150,200,210].includes(st),kw:kw||(cons.length?7:0),cons}}
 const chName=c=>{const a=c.AddressInfo||{};return(a.Title||'Cargador')+(a.Town&&!(a.Title||'').includes(a.Town)?' · '+a.Town:'')};
 async function chargersNear(la,lo,km,max=300){return jget(`https://api.openchargemap.io/v3/poi/?key=${OCM_KEY}&output=json&compact=true&verbose=false&maxresults=${max}&latitude=${la}&longitude=${lo}&distance=${km}&distanceunit=KM`)}
 async function chargersAlong(geo){const step=Math.max(1,Math.ceil(geo.length/150)),pts=geo.filter((_,i)=>i%step===0);pts.push(geo[geo.length-1]);
@@ -505,6 +579,7 @@ async function autoRoute(){const msg=$('aMsg'),btn=$('aGo');const F=$('aFrom').v
    if($('aWx').checked&&k===1){try{msg.textContent='Consultando pronóstico…';alts.wx=await forecast(geo,$('aWhen').value)}catch(e){alts.wx=null}}
    if($('aWx').checked&&alts.wx){cond.temp=alts.wx.temp;cond.wind=alts.wx.wind;cond.rain=alts.wx.rain}
    const pl={...cond,id:'auto_'+Date.now()+'_'+k,name:`${from.n} → ${to.n}${via?' vía '+via.n:j.routes.length>1?' (opción '+k+')':''}`,stops:buildStops(geo,list,from,to,$('aSlow').checked),geo:thin(geo,350),durH:rt.duration/3600,auto:true};
+   try{msg.textContent=`Midiendo subidas y bajadas (ruta ${k})…`;await addElevation(pl,geo)}catch(e){}
    alts.push({pl,r:sim(pl)})}
   alts.sort((a,b)=>(b.r.feasible-a.r.feasible)||((a.r.driveH+a.r.chH)-(b.r.driveH+b.r.chH)));
   const wx=alts.wx?` Pronóstico: ${alts.wx.temp} °C, viento ${alts.wx.ws} km/h${alts.wx.wind?' '+({contra:'en contra',favor:'a favor',lateral:'lateral'}[alts.wx.wind]):''}${alts.wx.rain?', lluvia probable':''}.`:'';
@@ -530,7 +605,7 @@ function navUrl(pl,r){const st=r.st,L=st.length-1;const w=Object.keys(r.chg).map
  const o=st[0],d=st[L];return`https://www.google.com/maps/dir/?api=1&origin=${o.la},${o.lo}&destination=${d.la},${d.lo}&travelmode=driving${w.length?'&waypoints='+encodeURIComponent(w.join('|')):''}`}
 function shareText(pl,r){const st=r.st;let t=`VOLTERA · ${pl.name}\n${r.total} km · ${r.charges} cargas · ${hm(r.driveH+r.chH)} · ${pl.v} km/h\nSalgo con ${r.start} %\n`;
  Object.keys(r.chg).map(Number).sort((a,b)=>a-b).forEach(i=>{t+=`\n⚡ km ${st[i].km} · ${st[i].n}${st[i].kw?' ('+st[i].kw+' kW)':''}: llego ${Math.round(r.arr[i])} %, cargo a ${Math.round(r.chg[i])} % (~${Math.round((r.cm[i]||0)+6)} min)`});
- const L=st.length-1;if(L>0)t+=`\n\n🏁 ${st[L].n}: llego con ${Math.round(r.arr[L])} %`;return t}
+ const L=st.length-1;if(L>0)t+=`\n\n🏁 ${st[L].n}: llego con ${Math.round(r.arr[L])} %`;const c=tripCost(pl,r);if(c)t+=`\n💸 Cargas en ruta ~$${fmt(c.ev,0)}${c.naf?' · en nafta ~$'+fmt(c.naf,0):''}`;if(pl.asc!=null)t+=`\n⛰ Sube ${pl.asc} m · baja ${pl.desc} m`;return t}
 document.addEventListener('click',async e=>{if(e.target.id==='navGo'){const pl=P();window.open(navUrl(pl,sim(pl)),'_blank','noopener')}
  if(e.target.id==='shareGo'){const pl=P(),t=shareText(pl,sim(pl));try{if(navigator.share){await navigator.share({title:'VOLTERA · '+pl.name,text:t})}else{await navigator.clipboard.writeText(t);toast('Itinerario copiado')}}catch(err){}}});
 
@@ -576,19 +651,87 @@ const mgo=async()=>{const q=$('mSearch').value.trim();if(!q)return;try{const g=a
 $('mGo').onclick=mgo;$('mSearch').addEventListener('keydown',e=>{if(e.key==='Enter')mgo()});
 
 /* backup */
-$('bCopy').onclick=async()=>{const t=JSON.stringify({v:1,trips,cfg});try{await navigator.clipboard.writeText(t);toast('Respaldo copiado')}catch(e){$('bBox').hidden=false;$('bTxt').value=t;$('bTxt').select();toast('Copialo del recuadro')}};
+$('bCopy').onclick=async()=>{const t=JSON.stringify({v:2,trips,cfg,charges});try{await navigator.clipboard.writeText(t);toast('Respaldo copiado')}catch(e){$('bBox').hidden=false;$('bTxt').value=t;$('bTxt').select();toast('Copialo del recuadro')}};
 $('bShow').onclick=()=>{$('bBox').hidden=!$('bBox').hidden};
-$('bLoad').onclick=()=>{try{const j=JSON.parse($('bTxt').value);if(!Array.isArray(j.trips))throw 0;const ids=new Set(trips.map(t=>t.id));j.trips.forEach(t=>{if(!ids.has(t.id))trips.push(t)});if(j.cfg){const pids=new Set(cfg.plans.map(p=>p.id));cfg={...cfg,...j.cfg,plans:[...cfg.plans,...(j.cfg.plans||[]).filter(p=>!pids.has(p.id))]}}LS.set('trips',trips);saveCfg();ensurePlan();renderAll();$('bBox').hidden=true;toast('Importado')}catch(e){toast('El respaldo no es válido')}};
+$('bLoad').onclick=()=>{try{const j=JSON.parse($('bTxt').value);if(!Array.isArray(j.trips))throw 0;const ids=new Set(trips.map(t=>t.id));j.trips.forEach(t=>{if(!ids.has(t.id))trips.push(t)});if(j.cfg){const pids=new Set(cfg.plans.map(p=>p.id));cfg={...cfg,...j.cfg,plans:[...cfg.plans,...(j.cfg.plans||[]).filter(p=>!pids.has(p.id))]}}if(Array.isArray(j.charges)){const cids=new Set(charges.map(c=>c.id));j.charges.forEach(c=>{if(!cids.has(c.id))charges.push(c)});LS.set('charges',charges)}LS.set('trips',trips);saveCfg();ensurePlan();renderAll();$('bBox').hidden=true;toast('Importado')}catch(e){toast('El respaldo no es válido')}};
 
 /* routing */
 function route(){const v=['registro','datos','viaje','mapa'].includes(location.hash.slice(1))?location.hash.slice(1):'registro';
  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===v));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));if(v==='mapa')initBig();if(v==='viaje'&&pmap)setTimeout(()=>pmap.invalidateSize(),50)}
 addEventListener('hashchange',route);route();
 
+/* ---------- logo animado: tetraedro 3D ---------- */
+function tetra(svg,o={}){const V=[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]],E=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]],S=64,c=32,sc=o.bg?15:17;
+ svg.innerHTML=(o.bg?'<rect width="64" height="64" rx="15" fill="#6b3ff2"/>':'')+E.map(()=>'<line stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>').join('')+V.map(()=>'<circle fill="#2bff88"/>').join('');
+ const ls=svg.querySelectorAll('line'),cs=svg.querySelectorAll('circle'),sp=o.speed||1;
+ const draw=t=>{const a=t*0.0012*sp,b=0.55+Math.sin(t*0.0008*sp)*0.3;
+  const P=V.map(([x,y,z])=>{const X=x*Math.cos(a)-z*Math.sin(a),Z0=x*Math.sin(a)+z*Math.cos(a),Y=y*Math.cos(b)-Z0*Math.sin(b),Z=y*Math.sin(b)+Z0*Math.cos(b),k=3.4/(3.4+Z*0.7);return[c+X*sc*k,c+Y*sc*k,Z,k]});
+  E.forEach(([i,j],n)=>{const l=ls[n];l.setAttribute('x1',P[i][0].toFixed(2));l.setAttribute('y1',P[i][1].toFixed(2));l.setAttribute('x2',P[j][0].toFixed(2));l.setAttribute('y2',P[j][1].toFixed(2));l.setAttribute('opacity',(0.95-0.22*((P[i][2]+P[j][2])/2+1.7)/3.4).toFixed(2))});
+  P.forEach((p,i)=>{const C=cs[i];C.setAttribute('cx',p[0].toFixed(2));C.setAttribute('cy',p[1].toFixed(2));C.setAttribute('r',(3.7*p[3]*(1+0.22*Math.sin(t*0.005*sp+i*1.57))).toFixed(2))})};
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){draw(900);return}
+ let t0=performance.now(),boost=0;const loop=now=>{if(!svg.isConnected)return;draw(now-t0+boost);requestAnimationFrame(loop)};requestAnimationFrame(loop);
+ svg.addEventListener('click',()=>{let n=0;const f=()=>{boost+=60;if(++n<40)requestAnimationFrame(f)};f()})}
+tetra($('hLogo'),{bg:true});tetra($('sLogo'),{speed:2.2});
+{const sp=$('splash'),hide=()=>{sp.classList.add('off');setTimeout(()=>sp.remove(),700)};sp.onclick=hide;setTimeout(hide,1500)}
+
+/* ---------- auto ---------- */
+function carRow(c,on){return`<button type="button" data-car="${esc(c.id)}" class="${on?'on':''}">${esc(c.n)}<span>${fmt(c.cap,1)} kWh · ~${Math.round(c.cap/c.cons*100)} km en ruta</span></button>`}
+function listCars(){const q=$('carQ').value.trim().toLowerCase();$('carList').innerHTML=CARS.filter(c=>!q||c.n.toLowerCase().includes(q)).map(c=>carRow(c,cfg.car&&cfg.car.id===c.id)).join('')||'<p class="muted">No está. Cargalo a mano abajo.</p>'}
+function openCar(){if(cfg.car&&cfg.car.id==='manual'){$('mcN').value=cfg.car.n;$('mcC').value=cfg.car.cap;$('mcK').value=cfg.car.cons;$('mcD').value=cfg.car.dc;$('mcX').value=cfg.car.conn}$('carQ').value='';listCars();$('carSheet').hidden=false}
+function setCar(c){cfg.car={...c};cfg.cap=c.cap;saveCfg();$('carSheet').hidden=true;renderAll();toast(c.n+' listo')}
+$('carQ').addEventListener('input',listCars);
+$('carList').addEventListener('click',e=>{const b=e.target.closest('[data-car]');if(b)setCar(CARS.find(c=>c.id===b.dataset.car))});
+$('mcGo').onclick=()=>{const n=$('mcN').value.trim(),cap=+$('mcC').value,cons=+$('mcK').value;if(!n||!(cap>5)||!(cons>5)){toast('Completá nombre, batería y consumo');return}setCar({id:'manual',n,cap,cons,dc:+$('mcD').value||50,conn:$('mcX').value})};
+$('carClose').onclick=()=>$('carSheet').hidden=true;$('carSheet').addEventListener('click',e=>{if(e.target.id==='carSheet')$('carSheet').hidden=true});
+$('hCar').onclick=openCar;
+function renderCar(){const c=cfg.car;$('hCar').textContent=c?c.n:'Elegí tu auto';
+ $('carCard').innerHTML=c?`<div class="row" style="justify-content:space-between"><div><b style="font-size:17px">${esc(c.n)}</b><div class="muted">${fmt(c.cap,1)} kWh útiles · carga rápida hasta ${esc(c.dc)} kW · ${({ccs2:'CCS2',chademo:'CHAdeMO',ac:'solo AC'})[c.conn]||'CCS2'}</div><div class="muted">De fábrica: ~${Math.round(c.cap/c.cons*100)} km al 100 % a 130 km/h. Tus tramos mandan.</div></div><button class="sm" id="carChange">Cambiar</button></div>`:`<b>Elegí tu auto</b><p class="muted" style="margin:4px 0 8px">Con el modelo VOLTERA sabe la batería, la carga rápida y el conector.</p><button class="sm" id="carChange">Elegir auto</button>`}
+$('carCard').addEventListener('click',e=>{if(e.target.id==='carChange')openCar()});
+
+/* ---------- cargas ---------- */
+$('cDate').value=today();
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-seg]');if(!b)return;const c=b.dataset.seg==='chg';document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b));$('fChg').hidden=!c;$('fTrip').hidden=c;$('tHead').hidden=c;$('onCard').hidden=c});
+const estKwh=(b1,b2,op)=>{const cap=parseFloat(cfg.cap);return cap>0&&b2>b1?(b2-b1)*cap/100/(/casa/i.test(op)?0.88:0.93):NaN};
+function cLive(){const b1=+$('cB1').value,b2=+$('cB2').value,k=+$('cKwh').value||estKwh(b1,b2,$('cOp').value),c=+$('cCost').value;
+ $('cLive').textContent=$('cB1').value&&$('cB2').value&&b2>b1?`+${b2-b1} %${Number.isFinite(k)?` · ${fmt(k,1)} kWh${$('cKwh').value?'':' (estimado)'}`:''}${c>0&&k>0?` · ${$('cCur').value} ${fmt(c/k,2)} por kWh`:c===0&&$('cCost').value!==''?' · gratis':''}`:'Completá la batería antes y después.'}
+['cB1','cB2','cKwh','cCost','cOp','cCur'].forEach(i=>$(i).addEventListener('input',cLive));
+$('fChg').addEventListener('submit',e=>{e.preventDefault();const b1=+$('cB1').value,b2=+$('cB2').value;if(b2<=b1){toast('El % después tiene que ser mayor');return}
+ const op=$('cOp').value.trim(),kwh=+$('cKwh').value||estKwh(b1,b2,op);
+ charges.push({id:'c'+Date.now(),date:$('cDate').value,place:$('cPlace').value.trim(),op,b1,b2,kwh:Number.isFinite(kwh)?Math.round(kwh*100)/100:null,est:!$('cKwh').value,cost:$('cCost').value===''?null:+$('cCost').value,cur:$('cCur').value});
+ LS.set('charges',charges);$('fChg').reset();$('cDate').value=today();cLive();renderAll();toast('Carga guardada')});
+const opKey=c=>(c.op||'Sin operador').trim();
+function priceStats(){const by={};charges.forEach(c=>{if(!(c.kwh>0)||c.cost==null)return;const k=opKey(c)+'|'+c.cur;(by[k]=by[k]||{op:opKey(c),cur:c.cur,kwh:0,cost:0,n:0});by[k].kwh+=c.kwh;by[k].cost+=c.cost;by[k].n++});return Object.values(by)}
+function routePrice(){if(+cfg.kwhR>0)return{p:+cfg.kwhR,src:'tu precio de carga rápida'};const s=priceStats().filter(x=>x.cur==='UYU'&&!/casa/i.test(x.op));const k=s.reduce((a,x)=>a+x.kwh,0),c=s.reduce((a,x)=>a+x.cost,0);
+ if(k>0)return{p:c/k,src:'el promedio de tus cargas'};if(+cfg.kwhP>0)return{p:+cfg.kwhP,src:'el precio de casa'};return null}
+function tripCost(pl,r){const pr=routePrice();if(!pr)return null;const kwh=Object.values(r.kwhAt||{}).reduce((a,x)=>a+x,0)/0.93,naf=+cfg.nafP>0?r.total/100*cfg.nafL*cfg.nafP:0;return{ev:kwh*pr.p,kwh,naf,src:pr.src}}
+function costHtml(pl,r){const c=tripCost(pl,r);if(!c)return`<p class="muted" style="margin:6px 6px 0">Poné precios en Mi consumo para ver cuánto cuesta el viaje.</p>`;
+ return`<div class="sum" style="margin-top:10px"><div><b>$${fmt(c.ev,0)}</b><span>cargas en ruta</span></div><div><b>${c.naf?'$'+fmt(c.naf,0):'–'}</b><span>en nafta</span></div><div><b style="color:#2bff88">${c.naf?'$'+fmt(c.naf-c.ev,0):'–'}</b><span>ahorro</span></div></div><p class="muted" style="margin:0 6px">${fmt(c.kwh,0)} kWh a $${fmt(r.total?routePrice().p:0,2)} (${c.src}).</p>`}
+function renderCharges(){const st=priceStats(),cap=parseFloat(cfg.cap),all=agg(trips),k100=cap>0&&all.n?cap/all.kpp:cfg.car?cfg.car.cons:NaN;
+ const tot={};charges.forEach(c=>{const t=tot[c.cur]=tot[c.cur]||{kwh:0,cost:0,n:0};t.n++;if(c.kwh>0)t.kwh+=c.kwh;if(c.cost>0)t.cost+=c.cost});
+ let h=charges.length?Object.entries(tot).map(([cur,t])=>`<div class="sum"><div><b>${t.n}</b><span>cargas ${cur}</span></div><div><b>${fmt(t.kwh,0)}</b><span>kWh</span></div><div><b>${cur} ${fmt(t.cost,0)}</b><span>${t.kwh>0?cur+' '+fmt(t.cost/t.kwh,2)+'/kWh':'gastado'}</span></div></div>`).join(''):'<b>Todavía no anotaste cargas</b><p class="muted" style="margin:4px 0 0">En Registrar → Anotar carga. Con dos o tres ya ves cuánto pagás por kWh en cada operador y el costo real cada 100 km.</p>';
+ if(st.length)h+='<p style="margin:10px 0 2px"><b>Precio por operador</b></p>'+st.sort((a,b)=>a.cost/a.kwh-b.cost/b.kwh).map(x=>`<div class="cat"><span>${esc(x.op)}<br><span class="muted">${x.n} carga${x.n>1?'s':''}</span></span><div class="bar"><i style="width:${Math.min(100,x.cost/x.kwh/Math.max(...st.filter(y=>y.cur===x.cur).map(y=>y.cost/y.kwh))*100)}%"></i></div><b>${x.cur} ${fmt(x.cost/x.kwh,2)}</b></div>`).join('');
+ const u=tot.UYU;if(u&&u.kwh>0&&Number.isFinite(k100)){const p=u.cost/u.kwh,c100=p*k100;h+=`<p style="margin:10px 0 0">Te cuesta <b>$${fmt(c100,0)} cada 100 km</b> (${fmt(k100,1)} kWh/100 km).`;if(+cfg.nafP>0){const n100=cfg.nafL*cfg.nafP,kmD=u.kwh/k100*100;h+=` En nafta serían $${fmt(n100,0)}. Con lo cargado (~${fmt(kmD,0)} km) <b style="color:#2bff88">ahorraste $${fmt(kmD/100*(n100-c100),0)}</b>.`}h+='</p>'}
+ $('chgStats').innerHTML=h;
+ $('chgList').innerHTML=charges.length?[...charges].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)).map(c=>`<div class="chg" style="border-color:var(--line)"><div><b>${esc(c.place||c.op||'Carga')}</b><div class="muted">${esc(c.date)} · ${esc(c.op||'')} · ${esc(c.b1)}→${esc(c.b2)} %${c.kwh?' · '+fmt(c.kwh,1)+' kWh'+(c.est?' est.':''):''}</div><button class="ghost sm" data-cdel="${esc(c.id)}" style="margin-top:6px">Borrar</button></div><div class="k">${c.cost==null?'–':c.cost===0?'Gratis':esc(c.cur)+' '+fmt(c.cost,0)}${c.cost>0&&c.kwh>0?`<div class="muted">${fmt(c.cost/c.kwh,2)}/kWh</div>`:''}</div></div>`).join(''):'<p class="muted" style="margin:0">Sin cargas.</p>'}
+$('chgList').addEventListener('click',e=>{const id=e.target.dataset.cdel;if(!id)return;const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='¿Seguro?';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Borrar'}},3000);return}charges=charges.filter(c=>c.id!==id);LS.set('charges',charges);renderAll();toast('Carga borrada')});
+
+/* ---------- altimetría (Open-Meteo, sin key) ---------- */
+async function elev(pts){const out=[];for(let i=0;i<pts.length;i+=100){const ch=pts.slice(i,i+100);const j=await jget(`https://api.open-meteo.com/v1/elevation?latitude=${ch.map(p=>(+p[0]).toFixed(4)).join(',')}&longitude=${ch.map(p=>(+p[1]).toFixed(4)).join(',')}`);out.push(...j.elevation)}return out}
+async function addElevation(pl,geo){const prof=thin(geo,99),sp=pl.stops.map(s=>[s.la,s.lo]);const e=await elev([...prof,...sp]);if(e.length!==prof.length+sp.length)return;
+ const pe=e.slice(0,prof.length).map(Math.round);pl.stops.forEach((s,i)=>s.ele=Math.round(e[prof.length+i]));let up=0,dn=0;for(let i=1;i<pe.length;i++){const d=pe[i]-pe[i-1];if(d>0)up+=d;else dn-=d}
+ pl.prof=pe;pl.asc=up;pl.desc=dn}
+function eleSvg(pl){const e=pl.prof;if(!e||e.length<2)return'';const W=360,H=70,lo=Math.min(...e),hi=Math.max(lo+50,...e),X=i=>8+i/(e.length-1)*(W-16),Y=v=>H-14-(v-lo)/(hi-lo)*(H-26);
+ const d=e.map((v,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('');
+ return`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Perfil de altura" style="display:block;margin-top:4px"><path d="${d}L${X(e.length-1)},${H-14}L8,${H-14}Z" fill="rgba(43,255,136,.18)"/><path d="${d}" fill="none" stroke="#2bff88" stroke-width="1.6"/><text x="8" y="${H-2}" font-size="10" fill="var(--mute)">⛰ sube ${fmt(pl.asc,0)} m · baja ${fmt(pl.desc,0)} m · máx ${fmt(Math.max(...e),0)} m</text></svg>`}
+
+/* ---------- recalcular en ruta ---------- */
+$('plan').addEventListener('click',e=>{const h=e.target.dataset.here;if(h!=null){const b=e.target;b.outerHTML=`<div class="here"><input type="number" inputmode="numeric" placeholder="% ahora" aria-label="Batería actual"><button class="sm" data-reok="${esc(h)}">Recalcular</button></div>`;document.querySelector('.here input').focus();return}
+ const ok=e.target.dataset.reok;if(ok!=null){const v=+e.target.previousElementSibling.value;if(!(v>0&&v<=100)){toast('Poné tu % de batería');return}P().re={km:+ok,p:v};saveCfg();renderPlan();$('pTitle').scrollIntoView({behavior:'smooth'});toast('Plan recalculado desde acá')}});
+$('pWarn').addEventListener('click',e=>{if(e.target.dataset.reoff){delete P().re;saveCfg();renderPlan();toast('Volviste al plan original')}});
+
 /* load */
-trips=LS.get('trips');
-if(!trips){trips=[{id:'t_ida_20261214',date:'2026-12-14',name:'Montevideo → Rosario (UY)',o1:483,o2:616,b1:95,b2:50,spd:'rapida',ac:'ac',wind:'',temp:'',notes:'120–140 km/h'},{id:'t_vuelta_20261214',date:'2026-12-14',name:'Rosario (UY) → Montevideo',o1:624,o2:761,b1:96,b2:54,spd:'rapida',ac:'ac',wind:'favor',temp:'',notes:'Rápido. Probable viento a favor'}];LS.set('trips',trips)}
-cfg={...DEF,...(LS.get('cfg')||{})};ensurePlan();renderAll();
+trips=LS.get('trips')||[];charges=LS.get('charges')||[];
+cfg={...DEF,...(LS.get('cfg')||{})};ensurePlan();renderAll();if(!cfg.car)setTimeout(openCar,1500);
 $('store').textContent='Datos guardados en este celular. Hacé un respaldo en Mi consumo.';
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
