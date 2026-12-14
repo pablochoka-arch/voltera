@@ -196,6 +196,13 @@ header{background:#4a22c9!important}
 #nzBub.on{opacity:1;transform:none;pointer-events:auto}
 #nzBub small{display:block;margin-top:6px;font-size:11.5px;color:#6b3ff2;font-weight:700}
 @media (prefers-reduced-motion:reduce){.nz *{animation:none!important}}
+.pic{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:52px;border-radius:16px;background:#2bff88;color:#1a0b4d;font-weight:800;cursor:pointer;margin:0 0 10px;font-size:15px}
+.pic input{display:none}.pic.busy{opacity:.75;pointer-events:none}
+.pic.alt{background:rgba(43,255,136,.14);color:#2bff88;border:2px dashed rgba(43,255,136,.6)}
+.imp{background:rgba(255,255,255,.06);border-radius:14px;padding:10px 12px;margin-top:8px}.imp.dup{opacity:.55}
+input[type=date],input[type=datetime-local],input[type=time]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+input::-webkit-date-and-time-value{text-align:left;margin:0}
+label{min-width:0}
 .ok{background:rgba(43,255,136,.16)!important}
 
 </style>
@@ -232,18 +239,23 @@ header{background:#4a22c9!important}
 <div class="card vio" id="onCard"></div>
 <div class="seg" role="tablist"><button type="button" class="on" data-seg="trip">Anotar viaje</button><button type="button" data-seg="chg">Anotar carga</button></div>
 <form id="fChg" class="card" hidden>
+<label class="pic" id="cPicL">📷 Subir captura de tu app de cargas <input type="file" accept="image/*" id="cPic"></label>
+<p class="muted" style="margin:-4px 0 6px">Ej. "Mis Cargas" de UTE: leo fecha, lugar, kWh y costo de cada carga, sin repetir las que ya tenés.</p>
+<div id="cImp"></div>
+<p style="margin:14px 0 8px"><b>O anotala a mano</b></p>
 <div class="grid">
 <label>Fecha<input type="date" id="cDate" required></label>
 <label>Lugar<input id="cPlace" placeholder="ej. UTE Treinta y Tres"></label>
+<label>Tipo de carga<select id="cKind"><option value="rapida">Rápida pública</option><option value="empresa">Enchufe lento / empresa</option><option value="casa">Casa</option></select></label>
 <label>Operador<input id="cOp" list="opList" placeholder="UTE, Casa…"></label>
 <label>Moneda<select id="cCur"><option>UYU</option><option>BRL</option><option>ARS</option><option>USD</option></select></label>
-<label>Batería antes %<input type="number" inputmode="numeric" id="cB1" min="0" max="100" required></label>
-<label>Batería después %<input type="number" inputmode="numeric" id="cB2" min="0" max="100" required></label>
+<label>Batería antes %<input type="number" inputmode="numeric" id="cB1" min="0" max="100" placeholder="opcional"></label>
+<label>Batería después %<input type="number" inputmode="numeric" id="cB2" min="0" max="100" placeholder="opcional"></label>
 <label>kWh cargados<input type="number" inputmode="decimal" step="0.01" id="cKwh" placeholder="auto"></label>
 <label>Costo total<input type="number" inputmode="decimal" step="0.01" id="cCost" placeholder="0 = gratis"></label>
 </div>
 <datalist id="opList"><option>Casa</option><option>UTE</option><option>Zletric</option><option>Equatorial</option><option>CPFL</option><option>EDP</option><option>Shell Recharge</option><option>Tupinambá</option><option>YPF</option><option>Enel X</option><option>Gratis</option></datalist>
-<div class="live" id="cLive">Completá la batería antes y después.</div>
+<div class="live" id="cLive">Poné el % antes y después, o los kWh.</div>
 <button type="submit" style="width:100%;margin-top:12px">Guardar carga</button>
 </form>
 <h2 id="tHead">¿Ya hiciste el viaje? Anotalo entero</h2>
@@ -251,8 +263,8 @@ header{background:#4a22c9!important}
 <div class="grid">
 <label>Fecha<input type="date" id="tDate" required></label>
 <label>Nombre del viaje<input id="tName" placeholder="ej. Casa → Punta del Este"></label>
-<label>Km del tablero al salir<input type="number" inputmode="decimal" id="tO1" required></label>
-<label>Km del tablero al llegar<input type="number" inputmode="decimal" id="tO2" required></label>
+<label>Km totales del auto al salir<input type="number" inputmode="decimal" id="tO1" required></label>
+<label>Km totales del auto al llegar<input type="number" inputmode="decimal" id="tO2" required></label>
 <label>Batería al salir %<input type="number" inputmode="numeric" id="tB1" min="0" max="100" required></label>
 <label>Batería al llegar %<input type="number" inputmode="numeric" id="tB2" min="0" max="100" required></label>
 </div>
@@ -671,9 +683,10 @@ document.addEventListener('click',async e=>{if(e.target.id==='navGo'){const pl=P
  if(e.target.id==='shareGo'){const pl=P(),t=shareText(pl,sim(pl));try{if(navigator.share){await navigator.share({title:'VOLTERA · '+pl.name,text:t})}else{await navigator.clipboard.writeText(t);toast('Itinerario copiado')}}catch(err){}}});
 
 /* ongoing trip */
+const PICBTN='<label class="pic" id="onPicL">📷 Sacar foto del tablero <input type="file" accept="image/*" capture="environment" id="onPic"></label><p class="muted" id="onPicMsg" style="margin:-4px 0 8px"></p>';
 function renderOn(){const o=LS.get('ongoing');const c=$('onCard');
- if(!o){c.innerHTML=`<p style="margin:0 0 8px"><b>¿Salís de viaje?</b></p><p class="muted" style="margin:0 0 10px">Antes de arrancar anotá dos números del tablero: los km totales del auto y el % de batería. Al llegar anotás lo mismo y VOLTERA calcula cuánto rindió.</p><div class="grid"><label>Km del tablero<input type="number" inputmode="decimal" id="onO" placeholder="ej. 12345"></label><label>Batería %<input type="number" inputmode="numeric" id="onB" placeholder="ej. 90"></label></div><button class="sm" id="onStart" style="width:100%;margin-top:10px">Salgo ahora</button>`;return}
- c.innerHTML=`<p style="margin:0 0 8px"><b>Viaje en marcha</b></p><p class="muted" style="margin:0 0 10px">Saliste el ${esc(o.date)} con ${esc(o.b1)} % y ${esc(o.o1)} km en el tablero. Cuando llegues, anotá los dos números de nuevo.</p><div class="grid"><label>Km del tablero ahora<input type="number" inputmode="decimal" id="onO"></label><label>Batería % ahora<input type="number" inputmode="numeric" id="onB"></label></div><div class="row" style="margin-top:10px"><button class="sm" id="onEnd" style="flex:1">Llegué</button><button class="ghost sm" id="onCancel">Cancelar</button></div>`}
+ if(!o){c.innerHTML=`<p style="margin:0 0 8px"><b>¿Salís de viaje?</b></p><p class="muted" style="margin:0 0 10px">Sacale una foto al tablero antes de salir y otra al llegar: VOLTERA lee los km totales del auto y el % de batería, y calcula cuánto rindió. También podés escribirlos.</p>${PICBTN}<div class="grid"><label>Km totales del auto<input type="number" inputmode="decimal" id="onO" placeholder="ej. 12345"></label><label>Batería %<input type="number" inputmode="numeric" id="onB" placeholder="ej. 90"></label></div><button class="sm" id="onStart" style="width:100%;margin-top:10px">Salgo ahora</button>`;return}
+ c.innerHTML=`<p style="margin:0 0 8px"><b>Viaje en marcha</b></p><p class="muted" style="margin:0 0 10px">Saliste el ${esc(o.date)} con ${esc(o.b1)} % y ${esc(o.o1)} km totales. Al llegar, otra foto del tablero (o escribí los números).</p>${PICBTN}<div class="grid"><label>Km totales del auto ahora<input type="number" inputmode="decimal" id="onO"></label><label>Batería % ahora<input type="number" inputmode="numeric" id="onB"></label></div><div class="row" style="margin-top:10px"><button class="sm" id="onEnd" style="flex:1">Llegué</button><button class="ghost sm" id="onCancel">Cancelar</button></div>`}
 $('onCard').addEventListener('click',e=>{const id=e.target.id,O=$('onO'),B=$('onB');
  if(id==='onStart'){if(!O.value||!B.value){toast('Completá km y batería');return}LS.set('ongoing',{date:today(),o1:+O.value,b1:+B.value});renderOn();toast('Buen viaje')}
  if(id==='onCancel'){localStorage.removeItem('ora5_ongoing');renderOn()}
@@ -752,17 +765,19 @@ $('carCard').addEventListener('click',e=>{if(e.target.id==='carChange')openCar()
 /* ---------- cargas ---------- */
 $('cDate').value=today();
 document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-seg]');if(!b)return;const c=b.dataset.seg==='chg';document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b));$('fChg').hidden=!c;$('fTrip').hidden=c;$('tHead').hidden=c;$('onCard').hidden=c});
-const estKwh=(b1,b2,op)=>{const cap=parseFloat(cfg.cap);return cap>0&&b2>b1?(b2-b1)*cap/100/(/casa/i.test(op)?0.88:0.93):NaN};
+const KIND={rapida:'Rápida pública',empresa:'Enchufe lento / empresa',casa:'Casa'};
+const kindOf=c=>c.kind||(/casa/i.test(c.op||'')?'casa':'rapida');
+const estKwh=(b1,b2,op)=>{const cap=parseFloat(cfg.cap),k=$('cKind')?$('cKind').value:'rapida';return cap>0&&b2>b1?(b2-b1)*cap/100/(k!=='rapida'||/casa/i.test(op)?0.88:0.93):NaN};
 function cLive(){const b1=+$('cB1').value,b2=+$('cB2').value,k=+$('cKwh').value||estKwh(b1,b2,$('cOp').value),c=+$('cCost').value;
- $('cLive').textContent=$('cB1').value&&$('cB2').value&&b2>b1?`+${b2-b1} %${Number.isFinite(k)?` · ${fmt(k,1)} kWh${$('cKwh').value?'':' (estimado)'}`:''}${c>0&&k>0?` · ${$('cCur').value} ${fmt(c/k,2)} por kWh`:c===0&&$('cCost').value!==''?' · gratis':''}`:'Completá la batería antes y después.'}
-['cB1','cB2','cKwh','cCost','cOp','cCur'].forEach(i=>$(i).addEventListener('input',cLive));
-$('fChg').addEventListener('submit',e=>{e.preventDefault();const b1=+$('cB1').value,b2=+$('cB2').value;if(b2<=b1){toast('El % después tiene que ser mayor');return}
+ $('cLive').textContent=($('cB1').value&&$('cB2').value&&b2>b1)||$('cKwh').value?`${$('cB1').value&&$('cB2').value?'+'+(b2-b1)+' %':''}${Number.isFinite(k)?` · ${fmt(k,1)} kWh${$('cKwh').value?'':' (estimado)'}`:''}${c>0&&k>0?` · ${$('cCur').value} ${fmt(c/k,2)} por kWh`:c===0&&$('cCost').value!==''?' · gratis':''}`:'Poné el % antes y después, o los kWh.'}
+['cB1','cB2','cKwh','cCost','cOp','cCur','cKind'].forEach(i=>$(i).addEventListener('input',cLive));
+$('fChg').addEventListener('submit',e=>{e.preventDefault();const hasP=$('cB1').value!==''&&$('cB2').value!=='',b1=hasP?+$('cB1').value:null,b2=hasP?+$('cB2').value:null;if(hasP&&b2<=b1){toast('El % después tiene que ser mayor');return}if(!hasP&&!$('cKwh').value){toast('Poné los kWh o el % antes y después');return}
  const op=$('cOp').value.trim(),kwh=+$('cKwh').value||estKwh(b1,b2,op);
- charges.push({id:'c'+Date.now(),date:$('cDate').value,place:$('cPlace').value.trim(),op,b1,b2,kwh:Number.isFinite(kwh)?Math.round(kwh*100)/100:null,est:!$('cKwh').value,cost:$('cCost').value===''?null:+$('cCost').value,cur:$('cCur').value});
+ charges.push({id:'c'+Date.now(),date:$('cDate').value,place:$('cPlace').value.trim(),op,b1,b2,kwh:Number.isFinite(kwh)&&kwh>0?Math.round(kwh*100)/100:null,est:!$('cKwh').value,cost:$('cCost').value===''?($('cKind').value==='empresa'?0:null):+$('cCost').value,cur:$('cCur').value,kind:$('cKind').value});
  LS.set('charges',charges);queueSync();$('fChg').reset();$('cDate').value=today();cLive();renderAll();toast('Carga guardada');nzCharge(charges[charges.length-1])});
 const opKey=c=>(c.op||'Sin operador').trim();
 function priceStats(){const by={};charges.forEach(c=>{if(!(c.kwh>0)||c.cost==null)return;const k=opKey(c)+'|'+c.cur;(by[k]=by[k]||{op:opKey(c),cur:c.cur,kwh:0,cost:0,n:0});by[k].kwh+=c.kwh;by[k].cost+=c.cost;by[k].n++});return Object.values(by)}
-function routePrice(){if(+cfg.kwhR>0)return{p:+cfg.kwhR,src:'tu precio de carga rápida'};const s=priceStats().filter(x=>x.cur==='UYU'&&!/casa/i.test(x.op));const k=s.reduce((a,x)=>a+x.kwh,0),c=s.reduce((a,x)=>a+x.cost,0);
+function routePrice(){if(+cfg.kwhR>0)return{p:+cfg.kwhR,src:'tu precio de carga rápida'};const s=charges.filter(c=>kindOf(c)==='rapida'&&c.cur==='UYU'&&c.kwh>0&&c.cost!=null);const k=s.reduce((a,x)=>a+x.kwh,0),c=s.reduce((a,x)=>a+x.cost,0);
  if(k>0)return{p:c/k,src:'el promedio de tus cargas'};if(+cfg.kwhP>0)return{p:+cfg.kwhP,src:'el precio de casa'};return null}
 function tripCost(pl,r){const pr=routePrice();if(!pr)return null;const kwh=Object.values(r.kwhAt||{}).reduce((a,x)=>a+x,0)/0.93,naf=+cfg.nafP>0?r.total/100*cfg.nafL*cfg.nafP:0;return{ev:kwh*pr.p,kwh,naf,src:pr.src}}
 function costHtml(pl,r){const c=tripCost(pl,r);if(!c)return`<p class="muted" style="margin:6px 6px 0">Poné precios en Mi consumo para ver cuánto cuesta el viaje.</p>`;
@@ -772,8 +787,11 @@ function renderCharges(){const st=priceStats(),cap=parseFloat(cfg.cap),all=agg(t
  let h=charges.length?Object.entries(tot).map(([cur,t])=>`<div class="sum"><div><b>${t.n}</b><span>cargas ${cur}</span></div><div><b>${fmt(t.kwh,0)}</b><span>kWh</span></div><div><b>${cur} ${fmt(t.cost,0)}</b><span>${t.kwh>0?cur+' '+fmt(t.cost/t.kwh,2)+'/kWh':'gastado'}</span></div></div>`).join(''):'<b>Todavía no anotaste cargas</b><p class="muted" style="margin:4px 0 0">En Registrar → Anotar carga. Con dos o tres ya ves cuánto pagás por kWh en cada operador y el costo real cada 100 km.</p>';
  if(st.length)h+='<p style="margin:10px 0 2px"><b>Precio por operador</b></p>'+st.sort((a,b)=>a.cost/a.kwh-b.cost/b.kwh).map(x=>`<div class="cat"><span>${esc(x.op)}<br><span class="muted">${x.n} carga${x.n>1?'s':''}</span></span><div class="bar"><i style="width:${Math.min(100,x.cost/x.kwh/Math.max(...st.filter(y=>y.cur===x.cur).map(y=>y.cost/y.kwh))*100)}%"></i></div><b>${x.cur} ${fmt(x.cost/x.kwh,2)}</b></div>`).join('');
  const u=tot.UYU;if(u&&u.kwh>0&&Number.isFinite(k100)){const p=u.cost/u.kwh,c100=p*k100;h+=`<p style="margin:10px 0 0">Te cuesta <b>$${fmt(c100,0)} cada 100 km</b> (${fmt(k100,1)} kWh/100 km).`;if(+cfg.nafP>0){const n100=cfg.nafL*cfg.nafP,kmD=u.kwh/k100*100;h+=` En nafta serían $${fmt(n100,0)}. Con lo cargado (~${fmt(kmD,0)} km) <b style="color:#2bff88">ahorraste $${fmt(kmD/100*(n100-c100),0)}</b>.`}h+='</p>'}
+ const kk={};charges.forEach(c=>{const k=kindOf(c),t=kk[k]=kk[k]||{kwh:0,cost:0,n:0,paid:0};t.n++;if(c.kwh>0){t.kwh+=c.kwh;if(c.cost!=null&&c.cur==='UYU'){t.cost+=c.cost;t.paid+=c.kwh}}});
+ const kt=Object.values(kk).reduce((a,x)=>a+x.kwh,0);
+ if(Object.keys(kk).length)h+='<p style="margin:12px 0 2px"><b>Por tipo de carga</b> <span class="muted">· parte de la energía y precio</span></p>'+Object.entries(kk).map(([k,t])=>`<div class="cat"><span>${KIND[k]}<br><span class="muted">${t.n} carga${t.n>1?'s':''} · ${fmt(t.kwh,0)} kWh</span></span><div class="bar"><i style="width:${kt?t.kwh/kt*100:0}%"></i></div><b>${t.paid?(t.cost?'$'+fmt(t.cost/t.paid,2):'Gratis'):'–'}<br><span class="muted">${kt?Math.round(t.kwh/kt*100):0} %</span></b></div>`).join('');
  $('chgStats').innerHTML=h;
- $('chgList').innerHTML=charges.length?[...charges].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)).map(c=>`<div class="chg" style="border-color:var(--line)"><div><b>${esc(c.place||c.op||'Carga')}</b><div class="muted">${esc(c.date)} · ${esc(c.op||'')} · ${esc(c.b1)}→${esc(c.b2)} %${c.kwh?' · '+fmt(c.kwh,1)+' kWh'+(c.est?' est.':''):''}</div><button class="ghost sm" data-cdel="${esc(c.id)}" style="margin-top:6px">Borrar</button></div><div class="k">${c.cost==null?'–':c.cost===0?'Gratis':esc(c.cur)+' '+fmt(c.cost,0)}${c.cost>0&&c.kwh>0?`<div class="muted">${fmt(c.cost/c.kwh,2)}/kWh</div>`:''}</div></div>`).join(''):'<p class="muted" style="margin:0">Sin cargas.</p>'}
+ $('chgList').innerHTML=charges.length?[...charges].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)).map(c=>`<div class="chg" style="border-color:var(--line)"><div><b>${esc(c.place||c.op||'Carga')}</b><div class="muted">${esc(c.date)} · ${KIND[kindOf(c)]}${c.op?' · '+esc(c.op):''} · ${c.b1!=null?esc(c.b1)+'→'+esc(c.b2)+' %':(c.time?esc(c.time):'')}${c.kwh?' · '+fmt(c.kwh,1)+' kWh'+(c.est?' est.':''):''}</div><button class="ghost sm" data-cdel="${esc(c.id)}" style="margin-top:6px">Borrar</button></div><div class="k">${c.cost==null?'–':c.cost===0?'Gratis':esc(c.cur)+' '+fmt(c.cost,0)}${c.cost>0&&c.kwh>0?`<div class="muted">${fmt(c.cost/c.kwh,2)}/kWh</div>`:''}</div></div>`).join(''):'<p class="muted" style="margin:0">Sin cargas.</p>'}
 $('chgList').addEventListener('click',e=>{const id=e.target.dataset.cdel;if(!id)return;const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='¿Seguro?';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Borrar'}},3000);return}markDel(id);charges=charges.filter(c=>c.id!==id);LS.set('charges',charges);queueSync();renderAll();toast('Carga borrada')});
 
 /* ---------- altimetría (Open-Meteo, sin key) ---------- */
@@ -863,11 +881,77 @@ $('accCard').addEventListener('click',async e=>{const id=e.target.id;
 $('accCard').addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='accMail')$('accSend').click();if(e.target.id==='accCode')$('accOk').click();if(e.target.id==='accJoin')$('accJoinGo').click()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&sbS&&gar&&Date.now()-(lastSync||0)>60000)syncNow(true)});
 
+/* ---------- foto del tablero: OCR gratis en el celular (Tesseract.js) ---------- */
+function parseDash(txt,last){const lines=txt.replace(/,/g,'.').split('\n');let bat=null,rng=null,odo=null;
+ for(const ln of lines){const m=ln.match(/(\d{1,3})\s*%\s*[|lI!\/]?\s*(\d{2,4})/);if(!m||+m[1]<1||+m[1]>100)continue;
+  bat=+m[1];let r=m[2];if(r.length===4&&r[0]==='1')r=r.slice(1);rng=+r;
+  const rest=ln.slice(m.index+m[0].length);const nums=[...rest.matchAll(/(\d[\d. ]{1,8}\d|\d{2,})/g)].map(x=>+x[1].replace(/[. ]/g,'')).filter(v=>v>=10);
+  if(nums.length)odo=nums[nums.length-1];break}
+ if(bat==null){const p=[...txt.matchAll(/(\d{1,3})\s*%/g)].map(m=>+m[1]).filter(v=>v>0&&v<=100);if(p.length)bat=Math.max(...p)}
+ if(last>0&&(odo==null||odo<last||odo>last+3000)){const c=[...txt.replace(/[.,]/g,'').matchAll(/\d{2,7}/g)].map(x=>+x[0]).filter(v=>v>=last&&v<=last+3000&&v!==rng).sort((a,b)=>a-b);if(c.length)odo=c[0]}
+ const tm=txt.match(/\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/);
+ return{bat,rng,odo,time:tm?tm[1].padStart(2,'0')+':'+tm[2]:null}}
+let tessP=null;
+function loadTess(){if(window.Tesseract)return Promise.resolve();if(!tessP)tessP=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=ok;s.onerror=()=>{tessP=null;ko(new Error('sin conexión'))};document.head.appendChild(s)});return tessP}
+function prepImg(img,crop){const W0=img.naturalWidth,H0=img.naturalHeight;let box=[0,0,W0,H0];
+ if(crop){const w=400,h=Math.round(H0*w/W0),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(img,0,0,w,h);const d=x.getImageData(0,0,w,h).data;
+  const rows=[],cols=new Array(w).fill(0);for(let y=0;y<h;y++){let n=0;for(let i=0;i<w;i++){const k=(y*w+i)*4,b=(d[k]+d[k+1]+d[k+2])/3>185;if(b){n++;cols[i]++}}rows.push(n/w)}
+  const R=rows.map((v,i)=>v>0.45?i:-1).filter(i=>i>=0),C=cols.map((v,i)=>v/h>0.35?i:-1).filter(i=>i>=0);
+  if(R.length>10&&C.length>10){const s=W0/w;box=[C[0]*s,R[0]*s,(C[C.length-1]+1-C[0])*s,(R[R.length-1]+1-R[0])*s]}}
+ const W=Math.min(2000,Math.max(1200,box[2])),H=Math.round(box[3]*W/box[2]),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(img,box[0],box[1],box[2],box[3],0,0,W,H);
+ const im=x.getImageData(0,0,W,H),d=im.data,hist=new Array(256).fill(0);for(let i=0;i<d.length;i+=4){const g=Math.round(d[i]*.3+d[i+1]*.59+d[i+2]*.11);d[i]=g;hist[g]++}
+ let lo=0,hi=255,acc=0,N=W*H;for(;lo<255&&(acc+=hist[lo])<N*0.02;lo++);acc=0;for(;hi>0&&(acc+=hist[hi])<N*0.02;hi--);const sc=255/Math.max(1,hi-lo),inv=acc>N*0.5?0:0;
+ let sum=0;for(let i=0;i<d.length;i+=4){let g=Math.max(0,Math.min(255,(d[i]-lo)*sc));d[i]=d[i+1]=d[i+2]=g;sum+=g}
+ if(sum/(W*H)<110)for(let i=0;i<d.length;i+=4){d[i]=d[i+1]=d[i+2]=255-d[i]}
+ x.putImageData(im,0,0);return c}
+async function readDash(file,onP){await loadTess();const url=URL.createObjectURL(file);const img=new Image();img.src=url;await img.decode();
+ const w=await Tesseract.createWorker('eng',1,{logger:m=>{if(m.status==='recognizing text'&&onP)onP(Math.round(m.progress*100))}});
+ const o=LS.get('ongoing'),last=o?+o.o1:Math.max(0,...trips.map(t=>+t.o2||0));
+ try{let {data}=await w.recognize(prepImg(img,true));let r=parseDash(data.text,last);
+  if(r.bat==null||r.odo==null){const d2=(await w.recognize(prepImg(img,false))).data;const r2=parseDash(d2.text,last);for(const k in r)if(r[k]==null)r[k]=r2[k]}
+  return r}finally{await w.terminate();URL.revokeObjectURL(url)}}
+$('onCard').addEventListener('change',async e=>{if(e.target.id!=='onPic'||!e.target.files[0])return;const f=e.target.files[0],lb=$('onPicL'),msg=$('onPicMsg');lb.classList.add('busy');lb.firstChild.textContent='Leyendo el tablero… ';
+ nzSay('Dejame ver ese tablero… 🔍','happy',4000);
+ try{const r=await readDash(f,p=>{lb.firstChild.textContent=`Leyendo el tablero… ${p} % `});
+  if(r.odo!=null)$('onO').value=r.odo;if(r.bat!=null)$('onB').value=r.bat;window._lastRng=r.rng;
+  const ok=r.odo!=null&&r.bat!=null;msg.innerHTML=ok?`Leí <b>${r.bat} %</b> de batería y <b>${r.odo} km</b> del auto${r.rng?` (autonomía ${r.rng} km)`:''}${r.time?` a las ${r.time}`:''}. Revisá que esté bien.`:`No pude leer todo${r.bat!=null?`: leí ${r.bat} %`:''}. Sacá la foto más de cerca, sin reflejos, o completá a mano.`;
+  nzSay(ok?'¡Leído! Revisá los números y dale.':'Uy, no se lee bien. Probá más de cerca y sin reflejo.',ok?'zap':'worry')}
+ catch(err){msg.textContent='No pude leer la foto: '+err.message+'. Completá a mano.'}finally{lb.classList.remove('busy');lb.firstChild.textContent='📷 Sacar foto del tablero ';e.target.value=''}});
+
+/* captura de la app de cargas (ej. UTE "Mis Cargas"): una carga por fila */
+const numUY=s=>{s=String(s).trim();if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');return +s};
+function parseCharges(txt){const out=[],ute=/mis cargas|tarjetas|electrolinera|ancap|ute/i.test(txt);
+ for(const b of txt.split(/(?=\b\d{2}[-\/.]\d{2}[-\/.]\d{4})/)){const d=b.match(/^(\d{2})[-\/.](\d{2})[-\/.](\d{4})\s+(\d{1,2})[:.](\d{2})/);if(!d)continue;
+  const dur=b.match(/por:?\s*(\d{1,2})[:.](\d{2})/i),sid=(b.slice(d[0].length).match(/\b(\d{6,9})\b/)||[])[1],cost=b.match(/\$\s*(\d[\d.,]*)/),kwh=b.match(/(\d{1,3}[.,]\d{1,2})\s*k\s*w\s*h/i);
+  let place='';for(const ln of b.split('\n').slice(1)){const t=ln.replace(/\$\s*[\d.,]+/,'').replace(/\d{1,3}[.,]\d{1,2}\s*k\s*w\s*h/i,'').replace(/\b\d{5,}\b/g,'').replace(/^[^A-Za-zÁÉÍÓÚáéíóúñÑ]*(?:[vV]{1,2}\s+)?/,'').replace(/(\s+\S{1,2})+\s*$/,'').trim();
+   if(/[A-Za-zÁÉÍÓÚáéíóúñÑ]{3,}/.test(t)&&!/hrs|tarjeta|^\W*$/i.test(t)){place=t;break}}
+  out.push({id:'imp'+(sid||d[3]+d[2]+d[1]+d[4]+d[5]),date:`${d[3]}-${d[2]}-${d[1]}`,time:`${d[4].padStart(2,'0')}:${d[5]}`,min:dur?+dur[1]*60+ +dur[2]:null,place,op:ute?'UTE':'',kwh:kwh?numUY(kwh[1].replace(',','.')):null,cost:cost?numUY(cost[1]):null,cur:'UYU'})}
+ return out}
+function prepShot(img){const W=img.naturalWidth,H=img.naturalHeight,s=W<1000?2:1,c=document.createElement('canvas');c.width=W*s;c.height=H*s;const x=c.getContext('2d');x.drawImage(img,0,0,W*s,H*s);
+ const im=x.getImageData(0,0,c.width,c.height),d=im.data;let sum=0;for(let i=0;i<d.length;i+=4)sum+=d[i]+d[i+1]+d[i+2];const dark=sum/(d.length/4*3)<110;
+ for(let i=0;i<d.length;i+=4){const m=dark?255-Math.max(d[i],d[i+1],d[i+2]):Math.min(d[i],d[i+1],d[i+2]);const v=m<185?0:255;d[i]=d[i+1]=d[i+2]=v}x.putImageData(im,0,0);return c}
+let impRows=[];
+$('fChg').addEventListener('change',async e=>{if(e.target.id!=='cPic'||!e.target.files[0])return;const f=e.target.files[0],lb=$('cPicL'),box=$('cImp');lb.classList.add('busy');lb.firstChild.textContent='Leyendo la captura… ';
+ try{await loadTess();const url=URL.createObjectURL(f),img=new Image();img.src=url;await img.decode();
+  const w=await Tesseract.createWorker('eng',1,{logger:m=>{if(m.status==='recognizing text')lb.firstChild.textContent=`Leyendo la captura… ${Math.round(m.progress*100)} % `}});
+  let rows;try{rows=parseCharges((await w.recognize(prepShot(img))).data.text)}finally{await w.terminate();URL.revokeObjectURL(url)}
+  const have=new Set(charges.map(c=>c.id));impRows=rows.map(r=>({...r,dup:have.has(r.id)}));renderImp();
+  if(!rows.length){box.innerHTML='<p class="muted">No encontré cargas en la captura. Probá con una captura de la lista de cargas, o anotala a mano.</p>';nzSay('No veo cargas ahí. ¿Es la lista de tu app de cargas?','worry')}
+  else nzSay(`Encontré ${rows.length} carga${rows.length>1?'s':''}. Revisá y agregalas.`,'zap')}
+ catch(err){box.innerHTML=`<p class="muted">No pude leer la captura: ${esc(err.message)}. Anotala a mano.</p>`}finally{lb.classList.remove('busy');lb.firstChild.textContent='📷 Subir captura de tu app de cargas ';e.target.value=''}});
+function renderImp(){const box=$('cImp');if(!impRows.length){box.innerHTML='';return}const n=impRows.filter(r=>!r.dup).length;
+ box.innerHTML=`<p style="margin:10px 0 4px"><b>Leí ${impRows.length} carga${impRows.length>1?'s':''}</b> <span class="muted">· corregí si algo está mal</span></p>`+impRows.map((r,i)=>`<div class="imp${r.dup?' dup':''}"><label class="row" style="margin:0;color:var(--ink);font-size:14px;flex-wrap:nowrap"><input type="checkbox" data-ii="${i}" ${r.dup?'':'checked'} style="width:20px;min-height:20px;margin:0"><span><b>${esc(r.place||'Carga')}</b><br><span class="muted">${esc(r.date.split('-').reverse().join('/'))} ${esc(r.time)}${r.min?' · '+r.min+' min':''}${r.dup?' · ya estaba':''}</span></span></label><div class="grid" style="margin-top:6px"><label>kWh<input type="number" inputmode="decimal" step="0.1" data-ik="kwh" data-i="${i}" value="${r.kwh??''}"></label><label>${esc(r.cur)}<input type="number" inputmode="decimal" step="0.01" data-ik="cost" data-i="${i}" value="${r.cost??''}"></label></div></div>`).join('')+`<button type="button" class="sm" id="impGo" style="width:100%;margin-top:10px" ${n?'':'disabled'}>Agregar ${n} carga${n!==1?'s':''}</button>`}
+$('cImp').addEventListener('input',e=>{const d=e.target.dataset;if(d.ik)impRows[+d.i][d.ik]=e.target.value===''?null:+e.target.value;if(d.ii!=null){impRows[+d.ii].dup=!e.target.checked;const n=impRows.filter(r=>!r.dup).length,b=$('impGo');b.disabled=!n;b.textContent=`Agregar ${n} carga${n!==1?'s':''}`}});
+$('cImp').addEventListener('click',e=>{if(e.target.id!=='impGo')return;const have=new Set(charges.map(c=>c.id));let n=0;
+ impRows.filter(r=>!r.dup&&!have.has(r.id)).forEach(r=>{charges.push({id:r.id,date:r.date,time:r.time,min:r.min,place:r.place,op:r.op,b1:null,b2:null,kwh:r.kwh,est:false,cost:r.cost,cur:r.cur,kind:'rapida'});n++});
+ LS.set('charges',charges);queueSync();impRows=[];renderImp();renderAll();toast(n+' carga'+(n!==1?'s':'')+' agregada'+(n!==1?'s':''));
+ const p=priceStats().find(x=>x.op==='UTE'&&x.cur==='UYU');nzSay(p?`Listo. En UTE venís pagando $${fmt(p.cost/p.kwh,2)} el kWh.`:'Listo, cargas agregadas.','zap')});
+
 /* load */
 trips=LS.get('trips')||[];charges=LS.get('charges')||[];
 cfg={...DEF,...(LS.get('cfg')||{})};ensurePlan();renderAll();if(!cfg.car)setTimeout(openCar,1500);nzInit();setTimeout(nzHello,cfg.car?2100:3400);renderAcc();if(sbS&&gar)setTimeout(()=>syncNow(true),800);if(P().wps){wps=[...P().wps];renderWps()}
 $('store').textContent=sbS?'Datos en este celular y en la nube.':'Datos guardados en este celular. Entrá con tu mail en Mi consumo para tenerlos en la nube y compartir el auto.';
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}})}
 }
 </script>
 </body>
