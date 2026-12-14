@@ -171,6 +171,10 @@ header{background:#4a22c9!important}
 .chg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.12)}
 .chg:last-child{border:0}.chg .k{font-weight:800;text-align:right}
 .here{display:flex;gap:6px;margin-top:8px}.here input{min-height:40px;width:7em}
+.wp{display:grid;grid-template-columns:22px minmax(0,1fr) 38px 38px 38px;gap:5px;align-items:center;margin-top:8px}
+.wp i{width:14px;height:14px;border-radius:50%;border:3px solid #2bff88;justify-self:center;font-style:normal}.wp i.m{width:10px;height:10px;border-width:0;background:#b9a3ff}.wp i.e{background:#2bff88}
+.wp input{min-height:46px}.wp button{min-height:42px;padding:0;background:#5a2fe0;color:#fff;border-radius:12px;font-size:16px}.wp button:disabled{opacity:.3}
+.wp small{grid-column:2/-1;font-size:11.5px;opacity:.7;margin:-4px 0 0 4px}
 .ok{background:rgba(43,255,136,.16)!important}
 
 </style>
@@ -278,14 +282,13 @@ header{background:#4a22c9!important}
 <section id="viaje">
 <h2>Ruta automática</h2>
 <div class="card vio">
-<label>Origen<div class="row" style="flex-wrap:nowrap"><input id="aFrom" value="Montevideo" placeholder="Ciudad o dirección"><button type="button" class="ghost sm" id="aMe" style="margin-top:4px;min-height:48px" aria-label="Usar mi ubicación">Yo</button></div></label>
-<label class="fld">Pasando por (opcional)<input id="aVia" placeholder="ej. Jaguarão"></label>
-<label class="fld">Destino<input id="aTo" placeholder="ej. Florianópolis"></label>
+<div id="aWps"></div>
+<div class="row fld"><button type="button" class="ghost sm" id="wAdd" style="flex:1">+ Agregar parada</button><button type="button" class="ghost sm" id="wRev">⇅ Invertir</button></div>
 <label class="fld">Salida<input type="datetime-local" id="aWhen"></label>
 <label class="row fld" style="color:var(--ink);font-size:14px"><input type="checkbox" id="aWx" checked style="width:20px;min-height:20px;margin:0"> Usar pronóstico de viento, temperatura y lluvia</label>
 <label class="row fld" style="color:var(--ink);font-size:14px"><input type="checkbox" id="aSlow" style="width:20px;min-height:20px;margin:0"> Incluir cargadores lentos (AC)</label>
 <div class="row fld"><button id="aGo" style="flex:1">Calcular mejor ruta</button></div>
-<p class="muted" id="aMsg" style="margin:8px 0 0">Usa tu consumo real y las condiciones del plan (abajo). Busca cargadores compatibles (CCS2 / Tipo 2) a menos de 5 km de la ruta.</p>
+<p class="muted" id="aMsg" style="margin:8px 0 0">Sumá las paradas que quieras y ordenalas con las flechas. Usa tu consumo real y las condiciones del plan (abajo). Busca cargadores compatibles (CCS2 / Tipo 2) a menos de 5 km de la ruta.</p>
 <div id="aAlts"></div>
 </div>
 <h2 id="pTitle">Planificar un viaje</h2>
@@ -535,7 +538,7 @@ bind('sCap','cap',false);bind('sRes','res',true);bind('sMar','mar',true);bind('s
 const pb=(id,key)=>$(id).addEventListener('input',()=>{const v=$(id).value;P()[key]=key==='temp'?v:(v===''?PDEF[key]:+v);saveCfg();hero();renderPlan()});
 pb('pStart','pstart');pb('pTo','pto');pb('pKg','kg');pb('pTemp','temp');
 $('pRain').addEventListener('change',()=>{P().rain=$('pRain').checked;saveCfg();hero();renderPlan()});
-$('pSel').addEventListener('change',()=>{cfg.cur=$('pSel').value;saveCfg();renderAll()});
+$('pSel').addEventListener('change',()=>{cfg.cur=$('pSel').value;saveCfg();renderAll();if(P().wps){wps=[...P().wps];renderWps()}});
 $('pName').addEventListener('input',()=>{P().name=$('pName').value||'Sin nombre';saveCfg();const o=$('pSel').selectedOptions[0];if(o)o.textContent=P().name;renderCmp()});
 const cond=()=>{const c=P(),o={};for(const k in PDEF)o[k]=c[k];return o};
 $('pNew').onclick=()=>{const p={...NEWPLAN('Viaje nuevo',[R('Montevideo',0,-34.905,-56.164,0),R('Destino',300,null,null,0)]),...cond()};cfg.plans.push(p);cfg.cur=p.id;saveCfg();renderAll();$('sBox').open=true;$('pName').focus();$('pName').select()};
@@ -566,11 +569,11 @@ function buildStops(geo,list,from,to,slow){const cum=[0];for(let i=1;i<geo.lengt
  const tot=Math.round(cum[cum.length-1]);return[{n:from.n,km:0,la:from.la,lo:from.lo,kw:0},...d.filter(x=>x.km>2&&x.km<tot-2),{n:to.n,km:tot,la:to.la,lo:to.lo,kw:0}]}
 const thin=(g,n)=>{const st=Math.max(1,Math.ceil(g.length/n));const o=g.filter((_,i)=>i%st===0);o.push(g[g.length-1]);return o.map(p=>[+p[0].toFixed(4),+p[1].toFixed(4)])};
 let alts=[];
-async function autoRoute(){const msg=$('aMsg'),btn=$('aGo');const F=$('aFrom').value.trim(),T=$('aTo').value.trim(),Vv=$('aVia').value.trim();
- if(!F||!T){msg.textContent='Completá origen y destino.';return}
+async function autoRoute(){const msg=$('aMsg'),btn=$('aGo');readWps();const W=wps.map(w=>w.trim()).filter(Boolean);
+ if(W.length<2){msg.textContent='Poné al menos salida y llegada.';return}
  btn.disabled=true;$('aAlts').innerHTML='';
- try{msg.textContent='Buscando lugares…';const from=F==='Mi ubicación'&&myPos?myPos:await geocode(F),to=await geocode(T),via=Vv?await geocode(Vv):null;
-  msg.textContent='Calculando rutas…';const pts=[from,via,to].filter(Boolean).map(p=>p.lo+','+p.la).join(';');
+ try{msg.textContent='Buscando lugares…';const G=[];for(const w of W)G.push(w==='Mi ubicación'&&myPos?myPos:await geocode(w));const from=G[0],to=G[G.length-1],mids=G.slice(1,-1),via=mids.length?{n:mids.map(x=>x.n).join(', ')}:null;
+  msg.textContent='Calculando rutas…';const pts=G.map(p=>p.lo+','+p.la).join(';');
   const j=await jget(`https://router.project-osrm.org/route/v1/driving/${pts}?overview=full&geometries=geojson${via?'':'&alternatives=3'}`);
   if(!j.routes||!j.routes.length)throw new Error('No encontré ruta');
   alts=[];let k=0;for(const rt of j.routes.slice(0,3)){k++;msg.textContent=`Buscando cargadores en la ruta ${k} de ${Math.min(3,j.routes.length)}…`;
@@ -578,7 +581,7 @@ async function autoRoute(){const msg=$('aMsg'),btn=$('aGo');const F=$('aFrom').v
    const cond={};for(const kk in PDEF)cond[kk]=P()[kk];
    if($('aWx').checked&&k===1){try{msg.textContent='Consultando pronóstico…';alts.wx=await forecast(geo,$('aWhen').value)}catch(e){alts.wx=null}}
    if($('aWx').checked&&alts.wx){cond.temp=alts.wx.temp;cond.wind=alts.wx.wind;cond.rain=alts.wx.rain}
-   const pl={...cond,id:'auto_'+Date.now()+'_'+k,name:`${from.n} → ${to.n}${via?' vía '+via.n:j.routes.length>1?' (opción '+k+')':''}`,stops:buildStops(geo,list,from,to,$('aSlow').checked),geo:thin(geo,350),durH:rt.duration/3600,auto:true};
+   const pl={...cond,id:'auto_'+Date.now()+'_'+k,name:`${from.n} → ${to.n}${via?' vía '+via.n:j.routes.length>1?' (opción '+k+')':''}`,stops:buildStops(geo,list,from,to,$('aSlow').checked),geo:thin(geo,350),durH:rt.duration/3600,auto:true,wps:[...W]};
    try{msg.textContent=`Midiendo subidas y bajadas (ruta ${k})…`;await addElevation(pl,geo)}catch(e){}
    alts.push({pl,r:sim(pl)})}
   alts.sort((a,b)=>(b.r.feasible-a.r.feasible)||((a.r.driveH+a.r.chH)-(b.r.driveH+b.r.chH)));
@@ -588,7 +591,17 @@ async function autoRoute(){const msg=$('aMsg'),btn=$('aGo');const F=$('aFrom').v
 function renderAlts(sel){$('aAlts').innerHTML=alts.map((x,i)=>`<button class="alt${i===sel?' on':''}" data-alt="${i}"><b>${i===0?'Mejor · ':''}${esc(x.pl.name)}</b><br>${x.r.total} km · ${x.r.charges} carga${x.r.charges!==1?'s':''} · ${hm(x.r.driveH+x.r.chH)} · ${x.pl.stops.length-2} cargadores en ruta${x.r.feasible?'':' · <span style="color:var(--warn)">tramo sin cargador</span>'}</button>`).join('')}
 function pickAlt(i){const x=alts[i];const ex=cfg.plans.findIndex(p=>p.autoGroup===alts.gid);const pl={...x.pl,autoGroup:alts.gid};if(ex>=0)cfg.plans[ex]=pl;else cfg.plans.push(pl);cfg.cur=pl.id;saveCfg();renderAll();renderAlts(i);$('pTitle').scrollIntoView({behavior:'smooth'})}
 $('aGo').onclick=()=>{alts.gid='g'+Date.now();autoRoute()};
-let myPos=null;$('aMe').onclick=()=>{if(!navigator.geolocation)return toast('Sin GPS');navigator.geolocation.getCurrentPosition(p=>{myPos={la:p.coords.latitude,lo:p.coords.longitude,n:'Mi ubicación'};$('aFrom').value='Mi ubicación'},()=>toast('No pude obtener tu ubicación'),{enableHighAccuracy:true,timeout:10000})};
+let myPos=null;const meGo=()=>{if(!navigator.geolocation)return toast('Sin GPS');navigator.geolocation.getCurrentPosition(p=>{myPos={la:p.coords.latitude,lo:p.coords.longitude,n:'Mi ubicación'};readWps();wps[0]='Mi ubicación';renderWps()},()=>toast('No pude obtener tu ubicación'),{enableHighAccuracy:true,timeout:10000})};
+/* editor de paradas */
+let wps=['Montevideo',''];
+function readWps(){document.querySelectorAll('#aWps input').forEach((x,i)=>wps[i]=x.value)}
+function renderWps(){const n=wps.length;$('aWps').innerHTML=wps.map((w,i)=>{const lab=i===0?'Salida':i===n-1?'Llegada':'Parada '+i;return`<div class="wp"><i class="${i===0?'':i===n-1?'e':'m'}"></i><input value="${esc(w)}" placeholder="${i===0?'Ciudad o dirección':i===n-1?'ej. Florianópolis':'ej. Jaguarão'}" aria-label="${lab}">${i===0?`<button type="button" data-w="me" aria-label="Usar mi ubicación" title="Mi ubicación">◎</button>`:`<button type="button" data-w="up" data-i="${i}" aria-label="Subir">↑</button>`}<button type="button" data-w="dn" data-i="${i}" aria-label="Bajar" ${i===n-1?'disabled':''}>↓</button><button type="button" data-w="del" data-i="${i}" aria-label="Quitar" ${n<=2?'disabled':''}>✕</button><small>${lab}</small></div>`}).join('')}
+$('aWps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;readWps();const a=b.dataset.w,i=+b.dataset.i;
+ if(a==='me')return meGo();if(a==='up'&&i>0)[wps[i-1],wps[i]]=[wps[i],wps[i-1]];if(a==='dn'&&i<wps.length-1)[wps[i+1],wps[i]]=[wps[i],wps[i+1]];if(a==='del'&&wps.length>2)wps.splice(i,1);renderWps()});
+$('aWps').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('aGo').click()}});
+$('wAdd').onclick=()=>{readWps();wps.splice(wps.length-1,0,'');renderWps();const ins=document.querySelectorAll('#aWps input');ins[ins.length-2].focus()};
+$('wRev').onclick=()=>{readWps();wps.reverse();renderWps()};
+renderWps();
 {const d=new Date();d.setDate(d.getDate()+1);d.setHours(8,0,0,0);$('aWhen').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'T08:00'}
 $('aAlts').addEventListener('click',e=>{const b=e.target.closest('[data-alt]');if(b)pickAlt(+b.dataset.alt)});
 
@@ -731,7 +744,7 @@ $('pWarn').addEventListener('click',e=>{if(e.target.dataset.reoff){delete P().re
 
 /* load */
 trips=LS.get('trips')||[];charges=LS.get('charges')||[];
-cfg={...DEF,...(LS.get('cfg')||{})};ensurePlan();renderAll();if(!cfg.car)setTimeout(openCar,1500);
+cfg={...DEF,...(LS.get('cfg')||{})};ensurePlan();renderAll();if(!cfg.car)setTimeout(openCar,1500);if(P().wps){wps=[...P().wps];renderWps()}
 $('store').textContent='Datos guardados en este celular. Hacé un respaldo en Mi consumo.';
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
