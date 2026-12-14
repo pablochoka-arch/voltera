@@ -203,6 +203,8 @@ header{background:#4a22c9!important}
 input[type=date],input[type=datetime-local],input[type=time]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
 input::-webkit-date-and-time-value{text-align:left;margin:0}
 label{min-width:0}
+.tph{width:100%;max-height:220px;object-fit:cover;border-radius:16px;display:block;margin:0 0 8px}
+.trip .thumb{grid-column:1/-1;width:100%;max-height:180px;object-fit:cover;border-radius:14px;margin-bottom:6px}
 .ok{background:rgba(43,255,136,.16)!important}
 
 </style>
@@ -282,6 +284,7 @@ label{min-width:0}
 <label class="row" style="margin-top:10px;color:var(--ink);font-size:15px"><input type="checkbox" id="tRain" style="width:22px;min-height:22px;margin:0"> Lluvia / ruta mojada</label>
 <label style="margin-top:10px">Notas<textarea id="tNotes" placeholder="Modo eco, regeneración, desvíos…"></textarea></label>
 </details>
+<label class="pic alt" id="tPhL" style="margin-top:12px">📷 Foto del viaje (opcional) <input type="file" accept="image/*" id="tPhoto"></label><div id="tPhBox"></div>
 <div class="live" id="tLive">Completá km y batería para ver cuánto rindió.</div>
 <div class="row" style="margin-top:12px"><button type="submit" id="tSave">Guardar viaje</button><button type="button" class="ghost" id="tCancel" hidden>Cancelar edición</button></div>
 </form>
@@ -557,7 +560,7 @@ function renderData(){
  $('evo').innerHTML=ch.length?'<p class="muted" style="margin:0 0 6px">Cada barra es un viaje. A la derecha: real · promedio acumulado.</p>'+ch.map(t=>{cum+=km(t);cp+=pct(t);return`<div class="cat"><span>${esc(t.date.slice(5).split('-').reverse().join('/'))} <span class="muted">${tv(t)} km/h</span></span><div class="bar"><i style="width:${kpp(t)/emx*100}%"></i></div><b>${fmt(kpp(t),2)} <span class="muted">· ${fmt(cum/cp,2)}</span></b></div>`}).join(''):'<p class="muted">Sin tramos todavía.</p>';
  const s=[...ch].reverse();
  $('trips').innerHTML=s.length?s.map(t=>{const pr=predict(t,tv(t)),dv=(kpp(t)/pr-1)*100,f=factors(t,tv(t)).map(x=>x[0]).join(' · ');
-  return`<div class="trip"><div><b>${esc(t.name||'Viaje')}</b><div class="muted">${esc(t.date)} · ${fmt(km(t),0)} km · ${esc(t.b1)}→${esc(t.b2)} % · ${tv(t)} km/h · ${esc(t.pax||1)} pers.${f?' · '+esc(f):''}</div>${t.notes?`<div class="muted">${esc(t.notes)}</div>`:''}<div class="muted" style="color:${Math.abs(dv)<4?'var(--mute)':dv>0?'var(--ok)':'var(--warn)'}">Previsto ${fmt(pr,2)} · real ${dv>0?'+':''}${fmt(dv,0)} %</div><div class="row" style="margin-top:6px"><button class="ghost sm" data-ed="${esc(t.id)}">Editar</button><button class="ghost sm" data-del="${esc(t.id)}">Borrar</button></div></div><div class="k">${fmt(kpp(t),2)}<small>km/%</small></div></div>`}).join(''):'<p class="muted">Sin tramos.</p>'}
+  return`<div class="trip">${t.photo&&/^data:image\/jpeg;base64,/.test(t.photo)?`<img class="thumb" src="${t.photo}" alt="">`:''}<div><b>${esc(t.name||'Viaje')}</b><div class="muted">${esc(t.date)} · ${fmt(km(t),0)} km · ${esc(t.b1)}→${esc(t.b2)} % · ${tv(t)} km/h · ${esc(t.pax||1)} pers.${f?' · '+esc(f):''}</div>${t.notes?`<div class="muted">${esc(t.notes)}</div>`:''}<div class="muted" style="color:${Math.abs(dv)<4?'var(--mute)':dv>0?'var(--ok)':'var(--warn)'}">Previsto ${fmt(pr,2)} · real ${dv>0?'+':''}${fmt(dv,0)} %</div><div class="row" style="margin-top:6px"><button class="ghost sm" data-ed="${esc(t.id)}">Editar</button><button class="ghost sm" data-del="${esc(t.id)}">Borrar</button></div></div><div class="k">${fmt(kpp(t),2)}<small>km/%</small></div></div>`}).join(''):'<p class="muted">Sin tramos.</p>'}
 
 function renderAll(){hero();renderData();renderPlan();
  $('sCap').value=cfg.cap;$('sRes').value=cfg.res;$('sMar').value=cfg.mar;$('sKwhP').value=cfg.kwhP;$('sKwhR').value=cfg.kwhR||'';renderCar();renderCharges();$('sNafP').value=cfg.nafP;$('sNafL').value=cfg.nafL;
@@ -576,17 +579,17 @@ function live(){const o1=+$('tO1').value,o2=+$('tO2').value,b1=+$('tB1').value,b
  if($('tO1').value&&$('tO2').value&&$('tB1').value&&$('tB2').value&&o2>o1&&b1>b2){const k=(o2-o1)/(b1-b2);$('tLive').textContent=`${o2-o1} km con ${b1-b2} % → ${fmt(k,2)} km/% · ≈ ${Math.round(k*100)} km al 100 %`}
  else $('tLive').textContent='Completá km y batería para ver cuánto rindió.'}
 ['tO1','tO2','tB1','tB2'].forEach(i=>$(i).addEventListener('input',live));
-function clearForm(){$('fTrip').reset();$('tDate').value=today();editing=null;$('tSave').textContent='Guardar viaje';$('tCancel').hidden=true;live()}
+function clearForm(){tPh=null;$('tPhBox').innerHTML='';$('fTrip').reset();$('tDate').value=today();editing=null;$('tSave').textContent='Guardar viaje';$('tCancel').hidden=true;live()}
 $('tCancel').onclick=clearForm;
 const F=['date','name','o1','o2','b1','b2','spd','v','pax','kg','roof','ac','wind','temp','notes'],FID={date:'tDate',name:'tName',o1:'tO1',o2:'tO2',b1:'tB1',b2:'tB2',spd:'tSpd',v:'tV',pax:'tPax',kg:'tKg',roof:'tRoof',ac:'tAc',wind:'tWind',temp:'tTemp',notes:'tNotes'};
 $('fTrip').addEventListener('submit',async e=>{e.preventDefault();const t={id:editing||('t'+Date.now())};
- F.forEach(k=>{const v=$(FID[k]).value;t[k]=['o1','o2','b1','b2','pax'].includes(k)?+v:typeof v==='string'?v.trim():v});t.rain=$('tRain').checked;
+ F.forEach(k=>{const v=$(FID[k]).value;t[k]=['o1','o2','b1','b2','pax'].includes(k)?+v:typeof v==='string'?v.trim():v});t.rain=$('tRain').checked;if(tPh)t.photo=tPh;
  if(t.o2<=t.o1){toast('Los km al llegar tienen que ser más que al salir');return}if(t.b1<=t.b2){toast('La batería final tiene que ser menor');return}
  const i=trips.findIndex(x=>x.id===t.id);if(i>=0)trips[i]=t;else trips.push(t);
  try{await saveTrip(t);toast('Guardado · '+fmt(kpp(t),2)+' km/%');setTimeout(()=>nzTrip(t),600)}catch(err){toast('Guardado solo en este dispositivo')}
  clearForm();renderAll()});
 $('trips').addEventListener('click',async e=>{const ed=e.target.dataset.ed,dl=e.target.dataset.del;
- if(ed){const t=trips.find(x=>x.id===ed);editing=ed;F.forEach(k=>{$(FID[k]).value=t[k]??(k==='pax'?1:k==='roof'?'no':'')});$('tRain').checked=!!t.rain;$('tSave').textContent='Guardar cambios';$('tCancel').hidden=false;live();location.hash='registro'}
+ if(ed){const t=trips.find(x=>x.id===ed);editing=ed;F.forEach(k=>{$(FID[k]).value=t[k]??(k==='pax'?1:k==='roof'?'no':'')});$('tRain').checked=!!t.rain;tPh=t.photo||null;showPh();$('tSave').textContent='Guardar cambios';$('tCancel').hidden=false;live();location.hash='registro'}
  if(dl){const b=e.target;if(b.dataset.ok){trips=trips.filter(x=>x.id!==dl);try{await delTrip(dl)}catch(err){}renderAll();toast('Viaje borrado')}else{b.dataset.ok=1;b.textContent='¿Seguro? Tocá de nuevo';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Borrar'}},3000)}}});
 $('copyCsv').onclick=async()=>{const h='fecha,tramo,odo_ini,odo_fin,bat_ini,bat_fin,km,pct,km_por_pct,manejo,vel,personas,kg,techo,clima,viento,temp,lluvia,notas';
  const csv=[h,...trips.map(t=>[t.date,t.name,t.o1,t.o2,t.b1,t.b2,km(t),pct(t),kpp(t).toFixed(2),SPD[t.spd],tv(t),t.pax||1,t.kg,ROOF[t.roof||'no'],ACL[t.ac],t.wind,t.temp,t.rain?'sí':'',t.notes].map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(','))].join('\n');
@@ -947,6 +950,11 @@ $('cImp').addEventListener('click',e=>{if(e.target.id!=='impGo')return;const hav
  LS.set('charges',charges);queueSync();impRows=[];renderImp();renderAll();toast(n+' carga'+(n!==1?'s':'')+' agregada'+(n!==1?'s':''));
  const p=priceStats().find(x=>x.op==='UTE'&&x.cur==='UYU');nzSay(p?`Listo. En UTE venís pagando $${fmt(p.cost/p.kwh,2)} el kWh.`:'Listo, cargas agregadas.','zap')});
 
+/* foto del viaje: se achica a 640 px y queda en el viaje (y en la nube si hay cuenta) */
+let tPh=null;
+function showPh(){$('tPhBox').innerHTML=tPh?`<img class="tph" src="${tPh}" alt="Foto del viaje"><button type="button" class="ghost sm" id="tPhDel" style="margin-bottom:8px">Quitar foto</button>`:''}
+$('tPhoto').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const url=URL.createObjectURL(f),img=new Image();img.src=url;await img.decode();const sc=Math.min(1,640/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);tPh=c.toDataURL('image/jpeg',0.62);URL.revokeObjectURL(url);showPh();nzSay('¡Linda foto! Queda guardada con el viaje.','happy',3500)}catch(err){toast('No pude abrir la foto')}e.target.value=''});
+$('tPhBox').addEventListener('click',e=>{if(e.target.id==='tPhDel'){tPh=null;showPh()}});
 /* load */
 trips=LS.get('trips')||[];charges=LS.get('charges')||[];
 cfg={...DEF,...(LS.get('cfg')||{})};ensurePlan();renderAll();if(!cfg.car)setTimeout(openCar,1500);nzInit();setTimeout(nzHello,cfg.car?2100:3400);renderAcc();if(sbS&&gar)setTimeout(()=>syncNow(true),800);if(P().wps){wps=[...P().wps];renderWps()}
