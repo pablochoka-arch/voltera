@@ -5,12 +5,12 @@ const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 /* ---------- datos ---------- */
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('tp.'+k))??d}catch{return d}},
   set(k,v){try{localStorage.setItem('tp.'+k,JSON.stringify(v))}catch{}}};
-const SAMPLE=[{id:'ensayo',name:'Ensayo: nos vamos de camping',text:
-`Nos vamos de camping a Brasil en un auto eléctrico.
-Y nunca acampamos juntos.
+const SAMPLE=[{id:'ensayo',name:'Ensayo: primer campamento',text:
+`Nos vamos de campamento.
+Y es la primera vez que vamos todos juntos.
 [pausa, mirá a la cámara]
-Salimos de Montevideo con los chicos, una carpa y un baúl bastante chico.
-No sé si entra todo. No sé dónde vamos a cargar.
+Hay una carpa que nunca armamos y un baúl que ya está lleno.
+No sé si entra todo. No sé si vamos a dormir.
 Lo que sí sé es que lo voy a filmar.
 Si algo sale mal, lo vas a ver acá.`}];
 let scripts=store.get('scripts',SAMPLE);
