@@ -1,6 +1,6 @@
 // La copia sin señal va en IndexedDB y no en Cache Storage: el sw de VOLTERA, en el mismo dominio,
 // borra todas las caches ajenas cuando se actualiza.
-const FILES=['./','manifest.webmanifest','icon-180.png','icon-512.png'];
+const FILES=['./','f/stencil.woff2','f/barlow5.woff2','f/barlow7.woff2','f/mono.woff2','manifest.webmanifest','icon-180.png','icon-512.png'];
 const abs=f=>new URL(f,self.registration.scope).href;
 const open=()=>new Promise((ok,no)=>{const r=indexedDB.open('teleprompter-shell',1);
   r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
@@ -13,12 +13,7 @@ async function refresh(){
   await run('readwrite',s=>{for(const[k,v]of got)s.put(v,k)})}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(refresh())});
-self.addEventListener('activate',e=>e.waitUntil((async()=>{
-  const old=await run('readonly',s=>s.get('v')).catch(()=>2);
-  await run('readwrite',s=>s.put(2,'v')).catch(()=>{});
-  await self.clients.claim();
-  // Una sola vez: la primera versión mostraba lo viejo hasta la segunda apertura.
-  if(old===undefined&&self.registration.scope)for(const c of await self.clients.matchAll({type:'window'}))c.navigate(c.url).catch(()=>{})})()));
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
   const u=new URL(e.request.url),key=e.request.mode==='navigate'?abs('./'):u.origin+u.pathname;
