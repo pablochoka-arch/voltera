@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Teleprónter</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Teleprónter que filma en vertical y funciona sin señal.">
+<meta name="theme-color" content="#ffd60a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Teleprónter">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--y:#ffd60a;--k:#141414;--r:#e3170a;--w:#fff;color-scheme:light;
+ --t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--y);color:var(--k);font:17px/1.45 "Avenir Next",system-ui,sans-serif;overflow-x:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;background:none;min-height:44px;padding:0 14px;border-radius:10px;cursor:pointer;font-weight:600;touch-action:manipulation}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--k);outline-offset:2px}
+main{max-width:640px;margin:auto;padding:calc(20px + var(--t)) 20px calc(28px + var(--b))}
+h1,h2{font-family:"Avenir Next Condensed","Arial Narrow",system-ui,sans-serif;font-weight:800;line-height:1.02;margin:0}
+h1{font-size:44px}h2{font-size:26px;margin:32px 0 8px}
+p{margin:8px 0}
+.row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.item{display:block;width:100%;text-align:left;border-top:2px solid var(--k);border-radius:0;padding:14px 0}
+.item b{display:block;font-size:20px;line-height:1.2;overflow-wrap:anywhere}
+.item span{font-weight:500;font-size:15px}
+.k{background:var(--k);color:var(--w)}
+.red{background:var(--r);color:var(--w)}
+.big{width:100%;min-height:58px;font-size:20px}
+.line{border:2px solid var(--k)}
+#name{width:100%;border:0;background:none;font:800 32px/1.1 "Avenir Next Condensed","Arial Narrow",system-ui,sans-serif;padding:8px 0;border-radius:0}
+#text{width:100%;height:46vh;border:0;border-radius:12px;background:var(--w);padding:16px;font-size:19px;line-height:1.5;resize:vertical}
+#stats{font-weight:600;margin:10px 0}
+#hook{margin:0 0 14px;font-size:15px}
+/* cámara */
+#cam{position:fixed;inset:0;background:#000;color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#cam button:focus-visible{outline-color:#fff}
+#view{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#view.mirror{transform:scaleX(-1)}
+#src{position:absolute;top:0;left:0;width:2px;height:2px;opacity:.01;pointer-events:none}
+#pro{position:absolute;top:0;left:0;right:0;height:calc(37% + var(--t));padding-top:var(--t);background:linear-gradient(#000b 62%,#0000);overflow:hidden;touch-action:none}
+#roll,#phrase{width:min(82%,520px);margin:0 auto;text-align:center;font-weight:700;line-height:1.28;text-wrap:balance;overflow-wrap:break-word}
+#roll{will-change:transform;padding-top:12px}
+#roll p{margin:0 0 .55em}
+#pro i{font-style:normal;color:var(--y);font-size:.7em}
+#phrase{padding-top:12px}
+#phrase small{display:block;opacity:.5;font-size:.6em;margin-top:.7em;font-weight:600}
+#bar{height:4px;width:min(60%,320px);margin:10px auto 0;background:#fff4;border-radius:2px;overflow:hidden}
+#bar div{height:100%;background:var(--y);transform-origin:left;transform:scaleX(0)}
+#count{position:absolute;inset:0;display:grid;place-items:center;font:800 180px/1 "Avenir Next Condensed",system-ui,sans-serif;pointer-events:none;text-shadow:0 2px 24px #000a}
+#msg{position:absolute;left:24px;right:24px;top:46%;background:#000c;border-radius:14px;padding:18px;text-align:center}
+#dock{position:absolute;left:0;right:0;bottom:0;padding:44px 16px calc(14px + var(--b));background:linear-gradient(#0000,#000c 34%)}
+#dock button{color:#fff}
+.set{display:flex;gap:8px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}
+.set button,.step{background:#000a;border-radius:22px;font-size:15px}
+.set button[aria-pressed=true]{background:#fff;color:#000!important}
+.step{display:flex;align-items:center;font-weight:600}
+.step button{background:none;font-size:22px;padding:0;width:44px}
+.step output{min-width:76px;text-align:center}
+.main{display:grid;grid-template-columns:1fr 84px 1fr;align-items:center;max-width:420px;margin:auto}
+#rec{width:76px;height:76px;min-height:0;padding:0;border-radius:50%;border:5px solid #fff;display:grid;place-items:center;margin:auto;grid-column:2}
+#reh{grid-column:3}#exit{grid-column:1}.main{grid-auto-flow:dense}.main button{grid-row:1}
+#rec::before{content:"";width:56px;height:56px;border-radius:50%;background:var(--r);transition:.15s}
+.on #rec::before{width:28px;height:28px;border-radius:6px}
+#clock{text-align:center;font-weight:700;font-variant-numeric:tabular-nums;margin-bottom:8px}
+.on #clock{color:#ff6a5e}
+.on .set.cfg{display:none}
+/* toma */
+#take{position:fixed;inset:0;background:var(--k);color:#fff;display:flex;flex-direction:column;padding:calc(10px + var(--t)) 16px calc(14px + var(--b));gap:12px}
+#play{flex:1;min-height:0;width:100%;background:#000;border-radius:14px}
+#take .row button{flex:1;padding:0 6px;white-space:nowrap;border:2px solid #fff6}
+#note{font-size:15px;text-align:center;margin:0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="home">
+  <h1>Teleprónter</h1>
+  <p id="offline"></p>
+  <button class="big k" id="new" style="margin-top:12px">Guion nuevo</button>
+  <h2>Guiones</h2><div id="scripts"></div>
+  <h2 id="th">Tomas</h2><div id="takes"></div>
+</main>
+
+<main id="edit" hidden>
+  <div class="row"><button id="back" style="padding-left:0">‹ Guiones</button><button id="del">Borrar guion</button></div>
+  <input id="name" aria-label="Título" placeholder="Título" autocomplete="off">
+  <textarea id="text" aria-label="Guion" placeholder="Pegá o escribí tu guion. Lo que va [entre corchetes] es indicación: la ves, no la decís."></textarea>
+  <p id="stats"></p><p id="hook"></p>
+  <button class="big red" id="go">Ir a la cámara</button>
+</main>
+
+<section id="cam" hidden>
+  <video id="src" playsinline muted autoplay></video>
+  <canvas id="view" width="1080" height="1920"></canvas>
+  <div id="pro"><div id="roll"></div><div id="phrase"></div><div id="bar"><div></div></div></div>
+  <div id="count" hidden></div>
+  <div id="msg" hidden></div>
+  <div id="dock">
+    <div id="clock">0:00</div>
+    <div class="set">
+      <div class="step"><button id="slow" aria-label="Más lento">−</button><output id="wpm"></output><button id="fast" aria-label="Más rápido">+</button></div>
+      <div class="step"><button id="small" aria-label="Letra más chica">A−</button><button id="large" aria-label="Letra más grande">A+</button></div>
+    </div>
+    <div class="set cfg">
+      <button id="mph">Frase a frase</button><button id="mro">Continuo</button>
+      <button id="flip">Dar vuelta</button><button id="turn">Girar imagen</button>
+    </div>
+    <div class="main"><button id="exit">Salir</button><button id="rec" aria-label="Grabar"></button><button id="reh">Ensayar</button></div>
+  </div>
+</section>
+
+<section id="take" hidden>
+  <video id="play" playsinline controls></video>
+  <p id="note"></p>
+  <button class="big red" id="save">Guardar en Fotos</button>
+  <div class="row"><button id="again">Otra toma</button><button id="kill">Borrar</button><button id="done">Listo</button></div>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>
