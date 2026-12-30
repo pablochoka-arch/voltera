@@ -72,8 +72,8 @@ p{margin:8px 0}
 #view.mirror{transform:scaleX(-1)}
 #src{position:absolute;top:0;left:0;width:2px;height:2px;opacity:.01;pointer-events:none}
 #pro{position:absolute;inset:0;padding-top:var(--t);background:#0007;overflow:hidden;touch-action:none;cursor:grab}
-#mask{height:100%;overflow:hidden;-webkit-mask-image:linear-gradient(#000 calc(100% - 310px),#0000 calc(100% - 245px));mask-image:linear-gradient(#000 calc(100% - 310px),#0000 calc(100% - 245px))}
-.on #mask{-webkit-mask-image:linear-gradient(#000 calc(100% - 255px),#0000 calc(100% - 190px));mask-image:linear-gradient(#000 calc(100% - 255px),#0000 calc(100% - 190px))}
+#mask{height:100%;overflow:hidden;-webkit-mask-image:linear-gradient(#000 calc(100% - 334px),#0000 calc(100% - 269px));mask-image:linear-gradient(#000 calc(100% - 334px),#0000 calc(100% - 269px))}
+.on #mask{-webkit-mask-image:linear-gradient(#000 calc(100% - 279px),#0000 calc(100% - 214px));mask-image:linear-gradient(#000 calc(100% - 279px),#0000 calc(100% - 214px))}
 #roll{width:min(90%,620px);margin:0 auto;text-align:center;font-weight:700;line-height:1.3;overflow-wrap:break-word;text-shadow:0 1px 6px #000c;will-change:transform}
 #roll p{margin:0 0 .5em}
 #pro i{font-style:normal;color:var(--or2);font-size:.75em}
@@ -84,6 +84,7 @@ p{margin:8px 0}
 .set{display:flex;gap:8px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}
 .set button{background:#000a;border-radius:22px;font-size:15px}
 .speed{display:grid;gap:2px;max-width:420px;margin:0 auto 10px;font-weight:600;text-align:center}
+.vel{display:flex;justify-content:space-between;align-items:center;gap:10px}#dock #voz{background:#000a;border-radius:22px;font-size:15px;border:1.5px solid #fff6}#dock #voz[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#121510}
 .speed input{width:100%;height:44px;margin:0;accent-color:var(--or);touch-action:none}
 .main{display:grid;grid-template-columns:1fr 84px 1fr;align-items:center;max-width:420px;margin:auto}
 #rec{width:76px;height:76px;min-height:0;padding:0;border-radius:50%;border:5px solid #fff;display:grid;place-items:center;margin:auto;grid-column:2}
@@ -107,8 +108,8 @@ p{margin:8px 0}
 .tune #pro,.tune #dock{display:none}
 .tune #view{height:34%;object-fit:contain}
 #flipTip{font-size:14px;margin:0 0 10px;color:#ffffffb0}
-.mx #mask,.my #mask{height:calc(100% - 268px);-webkit-mask-image:none;mask-image:none}
-.on.mx #mask,.on.my #mask{height:calc(100% - 214px)}
+.mx #mask,.my #mask{height:calc(100% - 292px);-webkit-mask-image:none;mask-image:none}
+.on.mx #mask,.on.my #mask{height:calc(100% - 238px)}
 .mx #mask,.mx #count{transform:scaleX(-1)}
 .my #mask,.my #count{transform:scaleY(-1)}
 .on.mx #pro,.on.my #pro{background:#000}
@@ -168,6 +169,7 @@ p{margin:8px 0}
     <div class="opt"><span>Calidad</span><div class="pick" id="pRes"></div></div>
     <div class="opt" id="oFps"><span>Cuadros por segundo</span><div class="pick" id="pFps"></div></div>
     <div class="opt"><span>Cuenta regresiva</span><div class="pick" id="pCount"></div></div>
+    <div class="opt" id="oHold"><span>Al callarte, frena</span><div class="pick" id="pHold"></div></div>
     <div class="opt" id="oNoise"><span>Reducir ruido</span><div class="pick" id="pNoise"></div></div>
     <div class="opt" id="oTorch"><span>Linterna</span><div class="pick" id="pTorch"></div></div>
     <div class="opt"><span>Si sale acostada</span><button id="turn" class="solo">Girar imagen</button></div>
@@ -176,7 +178,7 @@ p{margin:8px 0}
   <div id="msg" hidden></div>
   <div id="dock">
     <div id="clock">0:00</div>
-    <label class="speed"><span>Velocidad <output id="wpm"></output></span><input type="range" id="speed" min="60" max="260" step="5"></label>
+    <div class="speed"><div class="vel"><label for="speed">Velocidad <output id="wpm"></output></label><button id="voz" aria-pressed="false">Seguir mi voz</button></div><input type="range" id="speed" min="60" max="260" step="5"></div>
     <div class="set cfg">
       <button id="small" aria-label="Letra más chica">A−</button><button id="large" aria-label="Letra más grande">A+</button>
       <button id="flip">Cámara trasera</button><button id="opts">Ajustes</button>
@@ -209,7 +211,7 @@ No sé si entra todo. No sé si vamos a dormir.
 Lo que sí sé es que lo voy a filmar.
 Si algo sale mal, lo vas a ver acá.`}];
 let scripts=store.get('scripts',SAMPLE);
-const cfg=Object.assign({wpm:140,size:36,cam:'',mic:'',flip:'',msize:58,mwait:10,res:1080,fps:30,wait:3,noise:true,zoom:1,facing:'user',rot:{user:0,environment:0}},store.get('cfg2',(({rot,facing})=>rot?{rot,facing}:{})(store.get('cfg',{}))));
+const cfg=Object.assign({wpm:140,size:36,cam:'',mic:'',flip:'',msize:58,mwait:10,res:1080,fps:30,wait:3,noise:true,voz:false,hold:.7,zoom:1,facing:'user',rot:{user:0,environment:0}},store.get('cfg2',(({rot,facing})=>rot?{rot,facing}:{})(store.get('cfg',{}))));
 const saveCfg=()=>store.set('cfg2',cfg);
 let cur=null;
 
@@ -327,7 +329,7 @@ async function camOn(){
       e.name==='NotFoundError'?'No encuentro cámara o micrófono en este aparato.':'No pude abrir la cámara ('+e.name+'). Cerrá otras apps que la usen y probá de nuevo.')}
   starting=false;
   try{lock=await navigator.wakeLock?.request('screen')}catch{}}
-function camOff(){cancelAnimationFrame(raf);stream?.getTracks().forEach(t=>{t.onended=null;t.stop()});stream=null;src.srcObject=null;lock?.release?.().catch(()=>{});lock=null}
+function camOff(){deaf();cancelAnimationFrame(raf);stream?.getTracks().forEach(t=>{t.onended=null;t.stop()});stream=null;src.srcObject=null;lock?.release?.().catch(()=>{});lock=null}
 function draw(){
   raf=requestAnimationFrame(draw);
   const w=src.videoWidth,h=src.videoHeight;if(!w||src.readyState<2)return;
@@ -351,6 +353,7 @@ async function tune(){
   pick('pCount',flip()?[[5,'5 s'],[10,'10 s'],[20,'20 s'],[30,'30 s']]:[[0,'No'],[3,'3 s'],[5,'5 s'],[10,'10 s']],cfg[K()+'wait'],v=>{cfg[K()+'wait']=v;saveCfg();tune()});
   $('oFlip').hidden=cfg.facing!=='environment';$('flipTip').hidden=!flip();
   pick('pFlip',[['','No'],['x','Horizontal'],['y','Vertical']],cfg.flip,v=>{cfg.flip=v;layout();reset();tune()});
+  $('oHold').hidden=!cfg.voz;pick('pHold',[[.4,'Rápido'],[.7,'Normal'],[1.3,'Lento']],cfg.hold,v=>{cfg.hold=v;saveCfg();tune()});
   $('oNoise').hidden=!navigator.mediaDevices?.getSupportedConstraints?.().noiseSuppression;pick('pNoise',[[true,'Sí'],[false,'No']],cfg.noise,again('noise'));
   $('oTorch').hidden=!caps.torch;pick('pTorch',[[true,'Sí'],[false,'No']],torch,async v=>{try{await vt.applyConstraints({advanced:[{torch:v}]});torch=v}catch{}tune()});
   const q=vt?.getSettings()||{},m=Math.min(q.width||0,q.height||0);
@@ -361,6 +364,40 @@ $('shut').onclick=()=>{shut();layout();reset()};
 $('camSel').onchange=()=>{cfg.cam=$('camSel').value;cfg.zoom=1;cfg.facing=/front|frontal|facetime|delantera|selfie/i.test(cfg.cam)?'user':'environment';camOn()};
 $('micSel').onchange=()=>{cfg.mic=$('micSel').value;saveCfg();camOn()};
 $('zoom').oninput=()=>{cfg.zoom=+$('zoom').value;setZoom();saveCfg()};
+
+/* ---------- oído ----------
+   Con «Seguir mi voz» el texto avanza mientras hablás y frena cuando te callás. Todo pasa en el teléfono y sin señal.
+   No reconoce palabras: en iPhone el reconocimiento de voz deja muda la grabación (WebKit 321436).
+   Distingue una voz de viento, agua o motor porque es periódica, sobresale del fondo y está más cerca que las otras. */
+function ear(rate){
+  const step=Math.max(1,Math.round(rate/8000)),r=rate/step,N=Math.round(r*.064),lo=Math.round(r/380),hi=Math.round(r/75),x=new Float32Array(N),lv=[],hits=[];let nx=0,mine=0;
+  return(buf,now)=>{
+    let m=0;for(let i=0;i<N;i++){x[i]=buf[buf.length-(N-i)*step];m+=x[i]}m/=N;let e=0;for(let i=0;i<N;i++){x[i]-=m;e+=x[i]*x[i]}
+    const rms=Math.sqrt(e/N),n=N-hi;let best=0;
+    if(rms>8e-4)for(let l=lo;l<=hi;l++){let a=0,b=0,c=0;for(let i=0;i<n;i++){const p=x[i],q=x[i+l];a+=p*q;b+=p*p;c+=q*q}const v=a/Math.sqrt(b*c+1e-12);if(v>best)best=v}
+    if(now>=nx){nx=now+.1;lv.push(rms);if(lv.length>80)lv.shift()}
+    const base=[...lv].sort((a,b)=>a-b)[lv.length*.15|0]||0,hit=best>.62&&rms>base*1.5&&rms>mine*.35;
+    mine=hit?mine+(rms-mine)*.06:mine*.995;
+    hits.push(hit?now:-now);while(Math.abs(hits[0])<now-.2)hits.shift();
+    const k=hits.filter(h=>h>0).length;return k>=3&&k>=hits.length*.45}}
+let ac=null,an=null,hear=null,wave=null,heard=-9,alive=0,next=0,talking=false,pace=0;
+function deaf(){ac?.close().catch(()=>{});ac=an=hear=null;talking=false}
+function listen(){
+  if(!cfg.voz||ac)return;const t=stream?.getAudioTracks()[0];if(!t)return;
+  try{ac=new(window.AudioContext||webkitAudioContext)();ac.resume().catch(()=>{});
+    const f=(type,hz)=>{const b=ac.createBiquadFilter();b.type=type;b.frequency.value=hz;return b},mute=ac.createGain();mute.gain.value=0;
+    an=ac.createAnalyser();an.fftSize=4096;wave=new Float32Array(4096);
+    [ac.createMediaStreamSource(new MediaStream([t])),f('highpass',220),f('highpass',220),f('lowpass',1800),an,mute,ac.destination].reduce((a,b)=>(a.connect(b),b));
+    hear=ear(ac.sampleRate);heard=-9;next=0;alive=performance.now()/1000}catch{deaf()}}
+// true: hay voz. Si el micrófono no llega, el texto corre solo antes que dejarte clavado.
+function voice(s){
+  if(!cfg.voz)return true;if(!hear)return!!active;
+  if(s>=next){next=s+.03;an.getFloatTimeDomainData(wave);if(wave.some(v=>v))alive=s;else if(ac.state!=='running')ac.resume().catch(()=>{});
+    if(hear(wave,s))heard=s}
+  return s-alive>3||s-heard<cfg.hold}
+const vozUI=()=>$('voz').setAttribute('aria-pressed',cfg.voz);
+$('voz').onclick=()=>{cfg.voz=!cfg.voz;saveCfg();vozUI();if(cfg.voz){if(active)listen()}else deaf()};
+vozUI();
 
 /* ---------- texto ----------
    Corre solo, sin pausas. La velocidad son palabras por minuto. Arrastrar el texto lo mueve. */
@@ -381,8 +418,10 @@ const paint=()=>$('roll').style.transform=`translateY(${-y}px)`;
 function tick(now){
   requestAnimationFrame(tick);const dt=Math.min(.1,(now-last)/1000);last=now;
   if($('cam').hidden)return;
-  if(run&&py===null&&y<max){y=Math.min(max,y+dt*body/length(cur.text));paint()}
-  if(recorder)$('clock').textContent=mmss((performance.now()-t0)/1000)}
+  if(active)talking=voice(now/1000);
+  pace+=((run&&talking?1:0)-pace)*(cfg.voz?Math.min(1,dt*9):1);          // con la voz arranca y frena suave
+  if(run&&py===null&&y<max&&pace>.01){y=Math.min(max,y+dt*pace*body/length(cur.text));paint()}
+  if(active)$('clock').textContent=(recorder?mmss((performance.now()-t0)/1000):'0:00')+(cfg.voz&&run?!hear||now/1000-alive>3?' · sin micrófono, corre solo':talking?' · te escucho':' · esperando tu voz':'')}
 let py=null;
 $('pro').onpointerdown=e=>{py=e.clientY;$('pro').setPointerCapture(e.pointerId)};
 $('pro').onpointermove=e=>{if(py===null)return;y=Math.max(0,Math.min(max,y-(e.clientY-py)*(flip()==='y'?-1:1)));py=e.clientY;paint()};
@@ -404,7 +443,7 @@ async function countdown(){const me=++abortCount;
 function idle(){abortCount++;active='';run=false;$('count').hidden=true;$('cam').classList.remove('on');$('rec').setAttribute('aria-label','Grabar');$('reh').hidden=false;$('reh').textContent='Ensayar';$('exit').hidden=false;$('clock').textContent='0:00'}
 async function begin(kind){
   if(active||starting)return;if(kind==='rec'&&!stream){camOn();return}
-  active=kind;reset();say('');$('cam').classList.add('on');$('exit').hidden=true;
+  active=kind;reset();say('');deaf();listen();$('cam').classList.add('on');$('exit').hidden=true;
   if(kind==='rec'){$('rec').setAttribute('aria-label','Cortar');$('reh').hidden=true}else $('reh').textContent='Parar';
   if(!await countdown())return;
   if(kind==='rec'&&!startRec()){idle();return}
