@@ -1,3 +1,4 @@
+// Solo para quien tenga guardada la primera versión: la actual va dentro de index.html. Se puede borrar en 2027.
 'use strict';
 const $=id=>document.getElementById(id);
 const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
