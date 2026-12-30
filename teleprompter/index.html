@@ -121,6 +121,7 @@ p{margin:8px 0}
 #take .row button{flex:1;padding:0 6px;white-space:nowrap;border:2px solid #fff6}
 #note{font-size:15px;text-align:center;margin:0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.lnk{color:var(--acc);font:600 16px Barlow,sans-serif;min-height:48px;padding:0}#told{color:var(--acc);font-weight:600}#ptext{min-height:110px}#from{color:var(--mut);margin:0 0 4px}
 </style>
 </head>
 <body>
@@ -136,7 +137,9 @@ p{margin:8px 0}
 <g fill="#fff"><rect x="530" y="104" width="72" height="10" rx="3"/><rect x="538" y="123" width="56" height="10" rx="3"/><rect x="528" y="142" width="76" height="10" rx="3" opacity=".75"/><rect x="542" y="161" width="48" height="10" rx="3" opacity=".5"/><rect x="532" y="180" width="68" height="10" rx="3" opacity=".28"/></g><circle cx="566" cy="232" r="17" fill="none" stroke="#fff" stroke-width="4"/><circle cx="566" cy="232" r="10" fill="#ff3b1f"/></svg><div><span class="eyebrow">Diario de viaje</span><h1>Teleprónter</h1><p id="offline">Escribí, leé y filmá</p></div></div>
 <main id="home">
   <button class="big red" id="new">+ Guion nuevo</button>
-  <h2>Guiones</h2><div id="scripts"></div>
+  <h2>Guiones</h2><p id="told" role="status" hidden></p><div id="scripts"></div>
+  <button class="lnk" id="paste">Pegar guiones de CARPIA</button>
+  <div id="pbox" hidden><textarea id="ptext" aria-label="Guiones copiados de CARPIA" placeholder="En CARPIA, en Filmar, tocá «Copiar los guiones» y pegalos acá."></textarea></div>
   <h2 id="th">Tomas</h2><div id="takes"></div>
 </main>
 
@@ -144,7 +147,7 @@ p{margin:8px 0}
   <div class="row"><button id="back" style="padding-left:0">‹ Guiones</button><button id="del">Borrar guion</button></div>
   <input id="name" aria-label="Título" placeholder="Título" autocomplete="off">
   <textarea id="text" aria-label="Guion" placeholder="Pegá o escribí tu guion. Lo que va [entre corchetes] es indicación: la ves, no la decís."></textarea>
-  <p id="stats"></p><p id="hook"></p>
+  <p id="from" hidden>Viene de CARPIA. Lo que cambies acá no vuelve a CARPIA.</p><p id="stats"></p><p id="hook"></p>
   <button class="big red" id="go">Ir a la cámara</button>
 </main>
 
@@ -250,7 +253,7 @@ async function home(){
   $('takes').replaceChildren(...list.map(t=>row(t.name||'Sin título',
     `${new Date(t.id).toLocaleString('es-UY',{weekday:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}, ${t.dur?mmss(t.dur):'se cortó'}, ${Math.max(1,Math.round((t.size||0)/1e6))} MB${t.saved?', guardada':''}`,()=>openTake(t))));
 }
-function edit(s){cur=s;$('name').value=s.name;$('text').value=s.text;stats();show('edit')}
+function edit(s){cur=s;$('from').hidden=!s.src;$('name').value=s.name;$('text').value=s.text;stats();show('edit')}
 function stats(){
   const ph=phrases(cur.text);
   $('stats').textContent=`${count(cur.text)} palabras, ${mmss(length(cur.text))} a velocidad ${cfg.wpm}`;
@@ -265,6 +268,29 @@ $('back').onclick=()=>{scripts=scripts.filter(s=>s.name.trim()||s.text.trim());s
 const twice=(b,label,fn)=>{b.onclick=()=>{if(b.dataset.arm){delete b.dataset.arm;b.textContent=label;fn()}
   else{b.dataset.arm=1;b.textContent='¿Seguro?';setTimeout(()=>{delete b.dataset.arm;b.textContent=label},2500)}}};
 twice($('del'),'Borrar guion',()=>{scripts=scripts.filter(s=>s!==cur);store.set('scripts',scripts);home()});
+
+/* ---------- traer de CARPIA ----------
+   Los guiones llegan detrás del # del enlace, o pegando ese mismo enlace: nunca pasan por un servidor. */
+function bring(t){
+  const m=/#g=([\w-]+)/.exec(t);if(!m)return 0;let list;
+  try{list=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))))}catch{return 0}
+  if(!Array.isArray(list))return 0;
+  const got=list.filter(a=>Array.isArray(a)&&a.length>2&&a.every(v=>typeof v==='string')).map(([src,name,text])=>{
+    let s=scripts.find(x=>x.src===src);
+    if(s&&s.text!==s.orig&&s.text!==text&&text!==s.orig){           // cambió en los dos lados: no se pierde ninguno
+      scripts.push({id:Date.now()+'-'+src,name:s.name+' (cambiado acá)',text:s.text});s.text=text}
+    else if(!s)s={id:'c-'+src,src,name,text};
+    else if(text!==s.orig)s.text=text;
+    s.name=name;s.orig=text;return s});
+  scripts=[...got,...scripts.filter(s=>!got.includes(s))];store.set('scripts',scripts);
+  if(got.length===1)edit(got[0]);
+  else if(got.length){home();$('told').hidden=false;$('told').textContent=`Listo: ${got.length} guiones de CARPIA.`}
+  return got.length}
+const arrive=()=>{if(!location.hash.startsWith('#g='))return false;const h=location.hash;history.replaceState(null,'',location.pathname);return active||!$('cam').hidden?false:!!bring(h)};
+addEventListener('hashchange',arrive);
+$('paste').onclick=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch{}
+  if(!bring(t)){$('pbox').hidden=false;$('ptext').value='';$('ptext').focus();if(t){$('told').hidden=false;$('told').textContent='Lo que tenés copiado no son guiones de CARPIA.'}}else $('pbox').hidden=true};
+$('ptext').oninput=()=>{if(bring($('ptext').value)){$('ptext').value='';$('pbox').hidden=true}};
 
 /* ---------- cámara ----------
    Se graba el canvas, no la cámara directa: Safari (iOS 18.4 a 27) guarda acostado el video
@@ -443,7 +469,7 @@ if('serviceWorker'in navigator){
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
   navigator.serviceWorker.ready.then(()=>$('offline').textContent='Listo para usar sin señal')}
 document.fonts?.load('700 36px Barlow').then(()=>{if(!$('cam').hidden)layout()}).catch(()=>{});
-home();
+if(!arrive())home();
 </script>
 </body>
 </html>
