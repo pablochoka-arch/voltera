@@ -959,12 +959,12 @@ body.filmando .vw:not(#v-filmar),body.filmando #v-viaje,body.filmando .sv,body.f
 .fnew{width:100%;max-width:640px;min-height:56px;border:0;border-radius:12px;background:var(--acc);color:#fff;font:700 18px Barlow,sans-serif;cursor:pointer}
 .fbox{max-width:640px}.fbar{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:22px 0 6px}.fbar h3{font:800 26px/1 var(--stn);text-transform:uppercase;margin:0}
 .flk{background:none;border:0;padding:0 2px;min-height:44px;color:var(--acc);font:600 15px Barlow,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
-.fstar{width:40px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer;color:var(--mut)}.fstar svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}.fstar[aria-pressed=true]{color:var(--acc)}.fstar[aria-pressed=true] svg{fill:currentColor}
-.fed .fstar{width:auto;display:inline-flex;align-items:center;gap:10px;justify-self:start;font:600 16px Barlow,sans-serif;color:var(--ink);padding:0 2px}.fed .fstar svg{color:var(--acc)}
+.fcal{display:flex;align-items:center}.fstar{width:36px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer;color:var(--mut)}.fstar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}.fstar.si{color:var(--acc)}.fstar.si svg{fill:currentColor}
+.fed .fcal{margin:0 -6px;flex-wrap:wrap}.fed .fstar{width:44px}.fed .fstar svg{width:30px;height:30px}.fcal span{font-size:15px;color:var(--mut);padding-left:8px}
 .fgrab{width:30px;height:52px;border:0;background:none;padding:0;display:grid;place-items:center;color:var(--mut);cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.fgrab svg{width:18px;height:24px;fill:currentColor;pointer-events:none}
 .fsort .ftt{-webkit-user-select:none;user-select:none}.fsort .frow{background:var(--bg)}.fsort.on .frow{transition:transform .16s}.fsort.on .frow.up{transition:none;position:relative;z-index:5;background:var(--card);border-radius:12px;border-color:transparent;box-shadow:0 8px 24px #0005}.fsort.on,.fsort.on *{cursor:grabbing!important}
 @media(prefers-reduced-motion:reduce){.fsort.on .frow{transition:none}}
-@media(max-width:599px){.fply em{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}.fply em{font-style:normal}
+@media(max-width:599px){.frow .fcal{grid-row:2;grid-column:2/-1;margin:-8px 0 0 -7px}.fply em{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}.fply em{font-style:normal}
 .frow{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto auto;align-items:center;gap:4px;border-top:1px solid var(--line);min-height:66px}
 .fchk{width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer}.fchk i{width:26px;height:26px;border:2px solid var(--mut);border-radius:50%;display:grid;place-items:center;font:700 15px/1 Barlow,sans-serif;color:var(--onp)}.fchk[aria-pressed=true] i{background:var(--pine);border-color:var(--pine)}
 .ftt{border:0;background:none;color:var(--ink);text-align:left;padding:10px 0;font:inherit;cursor:pointer}.ftt b{display:block;font:600 17px/1.25 Barlow,sans-serif;overflow-wrap:anywhere}.ftt span{font:500 12px var(--mono);color:var(--mut)}.ftt em{font-style:normal;color:var(--acc)}
@@ -3409,8 +3409,13 @@ function toast(t,fn){document.querySelector('.undo.fgu')?.remove();clearTimeout(
 const trash=r=>{save({...r,del:Date.now()});cur=null;draw();toast('Guion eliminado',()=>{save({...rows.get(r.id),del:0});draw()})};
 
 const svg=(b,h)=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox',b);s.setAttribute('aria-hidden','true');s.innerHTML=h;return s};
-function star(r,label){const b=el('button','fstar');b.type='button';b.append(svg('0 0 24 24','<path d="m12 3.2 2.7 5.6 6.1.8-4.5 4.2 1.2 6.1-5.5-3-5.5 3 1.2-6.1-4.5-4.2 6.1-.8z"/>'));
-  b.setAttribute('aria-pressed',!!r.ok);if(label)b.append('Listo para grabar');else{b.setAttribute('aria-label','Listo para grabar: '+(r.t||'Sin título'));b.title='Listo para grabar'}return b}
+const cal=v=>v.cal==null?(v.ok?5:0):Math.max(0,Math.min(5,Math.round(+v.cal)||0));
+/* de 1 a 5 estrellas; tocar la que ya está marcada la saca. ok queda en true solo con 5: listo para grabar */
+function stars(id,label){const g=el('div','fcal'),b=[1,2,3,4,5].map(n=>{const k=el('button','fstar');k.type='button';k.title=n===5?'5: listo para grabar':n+' de 5';k.setAttribute('aria-label',n+(n>1?' estrellas':' estrella'));
+    k.append(svg('0 0 24 24','<path d="m12 3.2 2.7 5.6 6.1.8-4.5 4.2 1.2 6.1-5.5-3-5.5 3 1.2-6.1-4.5-4.2 6.1-.8z"/>'));k.onclick=()=>{const r=rows.get(id),v=r.cal===n?0:n;save({...r,cal:v,ok:v===5});show();const h=box.querySelector('.fcount');if(h)h.textContent=tally()};return k}),t=label&&el('span','');
+  const show=()=>{const r=rows.get(id);g.setAttribute('aria-label',`Calificación de ${r.t||'Sin título'}: ${r.cal?r.cal+' de 5':'sin calificar'}`);b.forEach((k,i)=>{k.classList.toggle('si',i<r.cal);k.setAttribute('aria-pressed',i+1===r.cal)});if(t)t.textContent=['Sin calificar','','','','','Listo para grabar'][r.cal]};
+  g.setAttribute('role','group');g.append(...b);if(t)g.append(t);show();return g}
+const tally=()=>{const l=todo(),n=l.filter(r=>r.cal===5).length,z=l.filter(r=>!r.cal).length;return z===l.length?'Calificá cada guion: con 5 estrellas está listo para grabar.':`${n} con 5 estrellas, ${n===1?'listo':'listos'} para grabar.`+(z?` ${z} sin calificar.`:'')};
 
 /* ordenar arrastrando: con el dedo desde los puntitos, con el mouse desde cualquier parte del renglón */
 function place(id,i){const a=todo().filter(q=>q.id!==id),p=a[i-1],n=a[i];let o=p&&n?(p.ord+n.ord)/2:p?p.ord+1:n?n.ord-1:0;
@@ -3423,7 +3428,7 @@ function sortable(list){
     const id=g.parentNode.dataset.id,i=todo().findIndex(q=>q.id===id)+o;if(i<0||i>=todo().length)return;place(id,i);draw();box.querySelector(`.frow[data-id="${id}"] .fgrab`)?.focus()});
   list.addEventListener('pointerdown',e=>{
     const it=e.target.closest('.frow'),grab=e.target.closest('.fgrab');if(!it||drag||e.button||!e.isPrimary)return;
-    if(!grab&&(e.pointerType!=='mouse'||e.target.closest('.fchk,.fstar,.fply')))return;
+    if(!grab&&(e.pointerType!=='mouse'||e.target.closest('.fchk,.fcal,.fply')))return;
     const y0=e.clientY,s0=scrollY,all=[...list.children],from=all.indexOf(it),pid=e.pointerId;let y=y0,to=from,on=false,raf=0,geo;
     const lift=()=>{on=true;drag=it;geo=all.map(n=>{const b=n.getBoundingClientRect();return{t:b.top+scrollY,h:b.height}});list.classList.add('on');it.classList.add('up');step()};
     const step=()=>{raf=requestAnimationFrame(step);
@@ -3445,7 +3450,7 @@ function row(r,i,n){
   k.append(el('i','',r.done?'✓':''));k.setAttribute('aria-pressed',!!r.done);k.setAttribute('aria-label','Filmado: '+(r.t||'Sin título'));
   const b=el('button','ftt','',()=>edit(r.id)),s=el('span','',meta(r)),h=holes(r);b.append(el('b','',r.t||'Sin título'),s);if(h)s.append(' · ',el('em','',h+' por completar'));
   d.append(k,b);
-  const st=star(r);st.onclick=()=>{save({...r,ok:!r.ok});draw()};d.append(st);
+  d.append(stars(r.id));
   const a=link('fply','',[r]);a.setAttribute('aria-label','Filmar '+(r.t||'Sin título'));if(cam)a.append(cam.cloneNode(true));a.append(el('em','','Filmar'));d.append(a);
   if(n>1){const g=el('button','fgrab');g.type='button';g.title='Arrastrá para ordenar';g.setAttribute('aria-label','Mover '+(r.t||'Sin título')+': arrastrá, o usá las flechas del teclado');g.append(svg('0 0 18 24','<circle cx="5" cy="5" r="2"/><circle cx="13" cy="5" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="13" cy="12" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="13" cy="19" r="2"/>'));d.append(g)}
   return d}
@@ -3461,10 +3466,10 @@ function draw(){
   if(mode!=='ok'){w.append(el('p','hint',mode==='carga'?'Buscando tus guiones…':mode));w.append(link('flk','Abrir el teleprónter vacío →'));box.replaceChildren(w);return}
   const l=todo(),f=by(r=>!r.del&&r.done),x=by(r=>r.del).sort((a,b)=>b.del-a.del);
   w.append(el('button','fnew','+ Guion nuevo',()=>{const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-    rows.set(id,{id,t:'',x:'',nota:'',done:false,ok:false,del:0,ord:(l[0]?.ord??1)-1});edit(id,true)}));
+    rows.set(id,{id,t:'',x:'',nota:'',done:false,ok:false,cal:0,del:0,ord:(l[0]?.ord??1)-1});edit(id,true)}));
   const h=el('div','fbar');h.append(el('h3','','Por filmar'));h.append(el('span','fst'));w.append(h);
   if(!l.length)w.append(el('p','hint',f.length?'Filmaste todo lo que había.':'Todavía no hay guiones. Escribí el primero.'));
-  if(l.length){const n=l.filter(r=>r.ok).length;w.append(el('p','hint',(n?`${n} con estrella: ${n>1?'listos':'listo'} para grabar.`:'Ponele estrella al que ya está listo para grabar.')+(l.length>1?' Arrastrá desde los puntitos para ordenar.':'')));
+  if(l.length){const h=el('p','hint');h.append(el('span','fcount',tally()),l.length>1?' Arrastrá desde los puntitos para ordenar.':'');w.append(h);
     const L=el('div','fsort');l.forEach((r,i)=>L.append(row(r,i,l.length)));w.append(sortable(L))}
   if(f.length)w.append(fold('f',`Filmados (${f.length})`,...f.map(r=>row(r))));
   if(0){const a=link('flk',`Abrir los ${l.length} en el teleprónter →`,l),c=el('button','flk','Copiar los guiones');c.onclick=()=>copy(c);
@@ -3482,8 +3487,7 @@ function edit(id,fresh){
     e.oninput=ev=>{ev.stopPropagation();touched=true;save({...r(),[k]:e.value},700);info()};L.append(e);return L};
   const go=link('fgo','Filmar este guion',[r()]),st=el('span','fst2 hint');if(cam)go.prepend(cam.cloneNode(true));
   const info=()=>{const q=r(),h=holes(q);st.textContent=`${words(q.x)} palabras, ${meta(q)}${h?`, ${h} por completar`:''}. Lo que va [entre corchetes] se ve y no se dice.`;go.href=pack([q])};
-  const sb=star(r(),1);sb.onclick=()=>{const q={...r(),ok:!r().ok};save(q);sb.setAttribute('aria-pressed',q.ok)};
-  w.append(top,inp('input','Título','t','De qué va'),sb,inp('textarea','Lo que decís','x','Una idea por línea, frases cortas.'),st,go,
+  w.append(top,inp('input','Título','t','De qué va'),stars(id,1),inp('textarea','Lo que decís','x','Una idea por línea, frases cortas.'),st,go,
     inp('textarea','Notas: no van al teleprónter','nota','Qué se ve, otros hooks…','nt'),el('button','flk','Eliminar guion',()=>{const q=r();if(!touched&&fresh)back();else trash(q)}));
   box.replaceChildren(w);info();status();if(fresh)w.querySelector('input').focus();else box.scrollIntoView({block:'start'})}
 
@@ -3497,12 +3501,13 @@ async function start(){
     col.onSnapshot(q=>{
       if(q.metadata?.fromCache&&!q.docs.length)return;clearTimeout(slow);
       const seen=new Set();for(const d of q.docs){seen.add(d.id);
-        const v=d.data()||{},s=k=>typeof v[k]==='string'?v[k]:'',n={id:d.id,t:s('t'),x:s('x'),nota:s('nota'),done:!!v.done,ok:!!v.ok,del:+v.del||0,ord:+v.ord||0,at:+v.at||0},m=dirty.get(d.id);live.set(d.id,n);
+        const v=d.data()||{},s=k=>typeof v[k]==='string'?v[k]:'',n={id:d.id,t:s('t'),x:s('x'),nota:s('nota'),done:!!v.done,ok:!!v.ok,cal:cal(v),del:+v.del||0,ord:+v.ord||0,at:+v.at||0},m=dirty.get(d.id);live.set(d.id,n);
         if(d.id===cur&&touched)continue;
         if(m){const mine=rows.get(d.id);if(!m.f||!mine)continue;const z={...n};for(const k of m.f)z[k]=mine[k];rows.set(d.id,z)}else rows.set(d.id,n);
         if(d.id===cur)for(const e of box.querySelectorAll('[data-k]'))e.value=rows.get(cur)[e.dataset.k]}
       if(!flying&&!q.metadata?.hasPendingWrites)for(const id of[...rows.keys()])if(!seen.has(id)){live.delete(id);if(!dirty.has(id)&&id!==cur)rows.delete(id)}
-      if(old){for(const id in old){const p=old[id],c=rows.get(id);if(p&&p._f&&c){const f=p._f.filter(k=>k==='ord'||(p.at||0)>c.at);if(f.length){const z={...c};for(const k of f)z[k]=p[k];rows.set(id,z);mark(id,f)}}
+      if(old){for(const id in old){const p=old[id],c=rows.get(id);if(p&&p.cal==null){p.cal=cal(p);if(p._f&&p._f.includes('ok'))p._f.push('cal')}
+        if(p&&p._f&&c){const f=p._f.filter(k=>k==='ord'||(p.at||0)>c.at);if(f.length){const z={...c};for(const k of f)z[k]=p[k];rows.set(id,z);mark(id,f)}}
         else if(p?(!c&&!(p._f&&p._f.length===1&&p._f[0]==='ord')||c&&(p.at||0)>c.at):c){if(p){const{_f,...z}=p;rows.set(id,z)}else rows.delete(id);mark(id)}}old=null;later=setTimeout(flush,0)}
       mode='ok';draw()},()=>{clearTimeout(slow);mode='No pude leer tus guiones. Cerrá y volvé a abrir la app.';if(!cur)draw()});
   }catch{clearTimeout(slow);mode='No pude leer tus guiones. Cerrá y volvé a abrir la app.';draw()}}
