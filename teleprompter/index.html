@@ -72,12 +72,21 @@ p{margin:8px 0}
 .opt select{font:inherit;width:100%;min-height:44px;color:#fff;background:#2b2b2b;border:0;border-radius:10px;padding:0 10px}
 .opt input{width:100%;height:44px;accent-color:var(--y)}
 .pick{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:#2b2b2b;border-radius:10px}
-.pick button{padding:0 4px;color:#fff;font-size:15px}
+.pick button{padding:0 2px;color:#fff;font-size:15px}
 .pick button[aria-pressed=true]{background:var(--y);color:var(--k)}
 .solo{background:#2b2b2b;color:#fff}
 #info{font-size:14px;margin:8px 0 0;color:#ffffffb0}
 .tune #pro,.tune #dock{display:none}
 .tune #view{height:34%;object-fit:contain}
+#flipTip{font-size:14px;margin:0 0 10px;color:#ffffffb0}
+.mx #mask,.my #mask{height:calc(100% - 268px);-webkit-mask-image:none;mask-image:none}
+.on.mx #mask,.on.my #mask{height:calc(100% - 214px)}
+.mx #mask,.mx #count{transform:scaleX(-1)}
+.my #mask,.my #count{transform:scaleY(-1)}
+.on.mx #pro,.on.my #pro{background:#000}
+.mx #count,.my #count{font-size:min(70vw,360px);background:#000}
+.mx #roll,.my #roll{width:97%}
+#pFlip button{font-size:13px}
 /* toma */
 #take{position:fixed;inset:0;background:var(--k);color:#fff;display:flex;flex-direction:column;padding:calc(10px + var(--t)) 16px calc(14px + var(--b));gap:12px}
 #play{flex:1;min-height:0;width:100%;background:#000;border-radius:14px}
@@ -113,6 +122,8 @@ p{margin:8px 0}
     <label class="opt" id="oCam"><span>Cámara</span><select id="camSel"></select></label>
     <label class="opt" id="oMic"><span>Micrófono</span><select id="micSel"></select></label>
     <label class="opt" id="oZoom"><span>Zoom <output id="zoomOut"></output></span><input type="range" id="zoom" step="0.1"></label>
+    <div class="opt" id="oFlip"><span>Texto para espejo</span><div class="pick" id="pFlip"></div></div>
+    <p id="flipTip" hidden>Espejo detrás del celular: horizontal. Espejo arriba o abajo, inclinado: vertical. Se invierte solo el texto, nunca el video.</p>
     <div class="opt"><span>Calidad</span><div class="pick" id="pRes"></div></div>
     <div class="opt" id="oFps"><span>Cuadros por segundo</span><div class="pick" id="pFps"></div></div>
     <div class="opt"><span>Cuenta regresiva</span><div class="pick" id="pCount"></div></div>
@@ -157,7 +168,7 @@ No sé si entra todo. No sé si vamos a dormir.
 Lo que sí sé es que lo voy a filmar.
 Si algo sale mal, lo vas a ver acá.`}];
 let scripts=store.get('scripts',SAMPLE);
-const cfg=Object.assign({wpm:140,size:36,cam:'',mic:'',res:1080,fps:30,wait:3,noise:true,zoom:1,facing:'user',rot:{user:0,environment:0}},store.get('cfg2',(({rot,facing})=>rot?{rot,facing}:{})(store.get('cfg',{}))));
+const cfg=Object.assign({wpm:140,size:36,cam:'',mic:'',flip:'',msize:58,mwait:10,res:1080,fps:30,wait:3,noise:true,zoom:1,facing:'user',rot:{user:0,environment:0}},store.get('cfg2',(({rot,facing})=>rot?{rot,facing}:{})(store.get('cfg',{}))));
 const saveCfg=()=>store.set('cfg2',cfg);
 let cur=null;
 
@@ -219,6 +230,8 @@ twice($('del'),'Borrar guion',()=>{scripts=scripts.filter(s=>s!==cur);store.set(
 /* ---------- cámara ----------
    Se graba el canvas, no la cámara directa: Safari (iOS 18.4 a 27) guarda acostado el video
    de la cámara frontal (WebKit 323550). Así, lo que ves es lo que queda. */
+// Con espejo (solo cámara trasera) se lee de lejos: letra y cuenta regresiva propias.
+const flip=()=>cfg.facing==='environment'?cfg.flip:'',K=()=>flip()?'m':'';
 const cv=$('view'),g=cv.getContext('2d',{alpha:false}),src=$('src');
 let stream=null,raf=0,lock=null,starting=false,vt=null,caps={},native=false,torch=false;
 const say=t=>{$('msg').hidden=!t;$('msg').textContent=t||''};
@@ -242,7 +255,7 @@ async function camOn(){
     s.getTracks().forEach(t=>t.onended=()=>{if(recorder)stopRec();say('La cámara se cortó. Salí y volvé a entrar.')});
     const f=vt.getSettings().facingMode;if(f)cfg.facing=f==='user'?'user':'environment';
     cv.width=cfg.res;cv.height=cfg.res*16/9;native=!!(caps.zoom&&caps.zoom.max>caps.zoom.min);setZoom();
-    cv.classList.toggle('mirror',cfg.facing==='user');$('flip').textContent=cfg.facing==='user'?'Cámara trasera':'Cámara frontal';saveCfg();draw();await tune();
+    cv.classList.toggle('mirror',cfg.facing==='user');$('flip').textContent=cfg.facing==='user'?'Cámara trasera':'Cámara frontal';saveCfg();draw();layout();await tune();
   }catch(e){
     say(e.name==='NotAllowedError'?'Falta el permiso de cámara y micrófono. En Safari: tocá el ícono a la izquierda de la dirección, Configuración del sitio web, y permití los dos.':
       e.name==='OverconstrainedError'&&(cfg.cam||cfg.mic)?(cfg.cam=cfg.mic='',saveCfg(),'Esa cámara o micrófono ya no está. Tocá grabar para volver a la de siempre.'):
@@ -270,7 +283,9 @@ async function tune(){
   $('zoom').min=zmin();$('zoom').max=zmax();$('zoom').value=cfg.zoom;
   pick('pRes',[[1080,'1080p'],[720,'720p']],cfg.res,again('res'));
   $('oFps').hidden=!(caps.frameRate?.max>=50);pick('pFps',[[30,'30'],[60,'60']],cfg.fps,again('fps'));
-  pick('pCount',[[0,'No'],[3,'3 s'],[5,'5 s'],[10,'10 s']],cfg.wait,v=>{cfg.wait=v;saveCfg();tune()});
+  pick('pCount',flip()?[[5,'5 s'],[10,'10 s'],[20,'20 s'],[30,'30 s']]:[[0,'No'],[3,'3 s'],[5,'5 s'],[10,'10 s']],cfg[K()+'wait'],v=>{cfg[K()+'wait']=v;saveCfg();tune()});
+  $('oFlip').hidden=cfg.facing!=='environment';$('flipTip').hidden=!flip();
+  pick('pFlip',[['','No'],['x','Horizontal'],['y','Vertical']],cfg.flip,v=>{cfg.flip=v;layout();reset();tune()});
   $('oNoise').hidden=!navigator.mediaDevices?.getSupportedConstraints?.().noiseSuppression;pick('pNoise',[[true,'Sí'],[false,'No']],cfg.noise,again('noise'));
   $('oTorch').hidden=!caps.torch;pick('pTorch',[[true,'Sí'],[false,'No']],torch,async v=>{try{await vt.applyConstraints({advanced:[{torch:v}]});torch=v}catch{}tune()});
   const q=vt?.getSettings()||{},m=Math.min(q.width||0,q.height||0);
@@ -285,9 +300,12 @@ $('zoom').oninput=()=>{cfg.zoom=+$('zoom').value;setZoom();saveCfg()};
 /* ---------- texto ----------
    Corre solo, sin pausas. La velocidad son palabras por minuto. Arrastrar el texto lo mueve. */
 let y=0,run=false,last=0,max=0,body=0;
-const lead=()=>Math.round($('pro').clientHeight*.22);   // el arranque entra un poco debajo de la lente
+const lead=()=>Math.round($('mask').clientHeight*(flip()?.1:.22));   // el arranque entra un poco debajo de la lente
 function layout(){
-  $('roll').style.fontSize=cfg.size+'px';$('roll').style.paddingTop=lead()+'px';
+  $('cam').classList.toggle('mx',flip()==='x');$('cam').classList.toggle('my',flip()==='y');
+  const ro=$('roll'),k=K()+'size';ro.style.overflowWrap='normal';   // achicar antes que partir una palabra
+  for(;;cfg[k]-=2){ro.style.fontSize=cfg[k]+'px';if(cfg[k]<=30||ro.scrollWidth<=ro.clientWidth)break}
+  ro.style.overflowWrap='';ro.style.fontSize=cfg[k]+'px';$('roll').style.paddingTop=lead()+'px';
   $('wpm').textContent=cfg.wpm;$('speed').value=cfg.wpm;saveCfg();
   const end=$('roll').lastElementChild;max=end?end.offsetTop-$('roll').offsetTop:0;body=max-lead();paint()}
 function build(){
@@ -302,10 +320,10 @@ function tick(now){
   if(recorder)$('clock').textContent=mmss((performance.now()-t0)/1000)}
 let py=null;
 $('pro').onpointerdown=e=>{py=e.clientY;$('pro').setPointerCapture(e.pointerId)};
-$('pro').onpointermove=e=>{if(py===null)return;y=Math.max(0,Math.min(max,y-(e.clientY-py)));py=e.clientY;paint()};
+$('pro').onpointermove=e=>{if(py===null)return;y=Math.max(0,Math.min(max,y-(e.clientY-py)*(flip()==='y'?-1:1)));py=e.clientY;paint()};
 $('pro').onpointerup=$('pro').onpointercancel=()=>py=null;
 $('speed').oninput=()=>{cfg.wpm=+$('speed').value;$('wpm').textContent=cfg.wpm;saveCfg()};
-const zoom=d=>()=>{const f=max?y/max:0;cfg.size=Math.max(20,Math.min(72,cfg.size+d));layout();y=f*max;paint()};
+const zoom=d=>()=>{const f=max?y/max:0;const k=K()+'size';cfg[k]=Math.max(20,Math.min(flip()?160:72,cfg[k]+d*(flip()?2:1)));layout();y=f*max;paint()};
 $('small').onclick=zoom(-3);$('large').onclick=zoom(3);
 addEventListener('resize',()=>{if(!$('cam').hidden)layout()});
 $('flip').onclick=()=>{if(starting||active)return;cfg.facing=cfg.facing==='user'?'environment':'user';cfg.cam='';cfg.zoom=1;saveCfg();camOn()};
@@ -316,7 +334,7 @@ requestAnimationFrame(tick);
 let recorder=null,active='',t0=0,abortCount=0;
 const MIMES=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.4d0028,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'];
 async function countdown(){const me=++abortCount;
-  for(let n=cfg.wait;n;n--){$('count').hidden=false;$('count').textContent=n;await new Promise(r=>setTimeout(r,1000));if(me!==abortCount)return false}
+  for(let n=cfg[K()+'wait'];n;n--){$('count').hidden=false;$('count').textContent=n;await new Promise(r=>setTimeout(r,1000));if(me!==abortCount)return false}
   $('count').hidden=true;return true}
 function idle(){abortCount++;active='';run=false;$('count').hidden=true;$('cam').classList.remove('on');$('rec').setAttribute('aria-label','Grabar');$('reh').hidden=false;$('reh').textContent='Ensayar';$('exit').hidden=false;$('clock').textContent='0:00'}
 async function begin(kind){
