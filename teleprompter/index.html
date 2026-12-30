@@ -65,6 +65,19 @@ p{margin:8px 0}
 #clock{text-align:center;font-weight:700;font-variant-numeric:tabular-nums;margin-bottom:8px}
 .on #clock{color:#ff6a5e}
 .on .set.cfg{display:none}
+#sheet{position:absolute;left:0;right:0;bottom:0;max-height:66%;overflow-y:auto;z-index:3;background:#141414;color:#fff;border-radius:18px 18px 0 0;padding:8px 16px calc(14px + var(--b));overscroll-behavior:contain}
+#sheet .row b{font:800 26px/1 "Avenir Next Condensed","Arial Narrow",system-ui,sans-serif}
+#sheet .row button{color:var(--y);padding-right:0}
+.opt{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);align-items:center;gap:10px;min-height:54px;border-top:1px solid #fff3;font-size:16px}
+.opt select{font:inherit;width:100%;min-height:44px;color:#fff;background:#2b2b2b;border:0;border-radius:10px;padding:0 10px}
+.opt input{width:100%;height:44px;accent-color:var(--y)}
+.pick{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:#2b2b2b;border-radius:10px}
+.pick button{padding:0 4px;color:#fff;font-size:15px}
+.pick button[aria-pressed=true]{background:var(--y);color:var(--k)}
+.solo{background:#2b2b2b;color:#fff}
+#info{font-size:14px;margin:8px 0 0;color:#ffffffb0}
+.tune #pro,.tune #dock{display:none}
+.tune #view{height:34%;object-fit:contain}
 /* toma */
 #take{position:fixed;inset:0;background:var(--k);color:#fff;display:flex;flex-direction:column;padding:calc(10px + var(--t)) 16px calc(14px + var(--b));gap:12px}
 #play{flex:1;min-height:0;width:100%;background:#000;border-radius:14px}
@@ -95,13 +108,26 @@ p{margin:8px 0}
   <canvas id="view" width="1080" height="1920"></canvas>
   <div id="pro"><div id="mask"><div id="roll"></div></div></div>
   <div id="count" hidden></div>
+  <div id="sheet" hidden>
+    <div class="row"><b>Ajustes</b><button id="shut">Listo</button></div>
+    <label class="opt" id="oCam"><span>Cámara</span><select id="camSel"></select></label>
+    <label class="opt" id="oMic"><span>Micrófono</span><select id="micSel"></select></label>
+    <label class="opt" id="oZoom"><span>Zoom <output id="zoomOut"></output></span><input type="range" id="zoom" step="0.1"></label>
+    <div class="opt"><span>Calidad</span><div class="pick" id="pRes"></div></div>
+    <div class="opt" id="oFps"><span>Cuadros por segundo</span><div class="pick" id="pFps"></div></div>
+    <div class="opt"><span>Cuenta regresiva</span><div class="pick" id="pCount"></div></div>
+    <div class="opt" id="oNoise"><span>Reducir ruido</span><div class="pick" id="pNoise"></div></div>
+    <div class="opt" id="oTorch"><span>Linterna</span><div class="pick" id="pTorch"></div></div>
+    <div class="opt"><span>Si sale acostada</span><button id="turn" class="solo">Girar imagen</button></div>
+    <p id="info"></p>
+  </div>
   <div id="msg" hidden></div>
   <div id="dock">
     <div id="clock">0:00</div>
     <label class="speed"><span>Velocidad <output id="wpm"></output></span><input type="range" id="speed" min="60" max="260" step="5"></label>
     <div class="set cfg">
       <button id="small" aria-label="Letra más chica">A−</button><button id="large" aria-label="Letra más grande">A+</button>
-      <button id="flip">Dar vuelta</button><button id="turn">Girar imagen</button>
+      <button id="flip">Cámara trasera</button><button id="opts">Ajustes</button>
     </div>
     <div class="main"><button id="exit">Salir</button><button id="rec" aria-label="Grabar"></button><button id="reh">Ensayar</button></div>
   </div>
@@ -131,7 +157,7 @@ No sé si entra todo. No sé si vamos a dormir.
 Lo que sí sé es que lo voy a filmar.
 Si algo sale mal, lo vas a ver acá.`}];
 let scripts=store.get('scripts',SAMPLE);
-const cfg=Object.assign({wpm:140,size:36,facing:'user',rot:{user:0,environment:0}},store.get('cfg2',(({rot,facing})=>rot?{rot,facing}:{})(store.get('cfg',{}))));
+const cfg=Object.assign({wpm:140,size:36,cam:'',mic:'',res:1080,fps:30,wait:3,noise:true,zoom:1,facing:'user',rot:{user:0,environment:0}},store.get('cfg2',(({rot,facing})=>rot?{rot,facing}:{})(store.get('cfg',{}))));
 const saveCfg=()=>store.set('cfg2',cfg);
 let cur=null;
 
@@ -194,22 +220,32 @@ twice($('del'),'Borrar guion',()=>{scripts=scripts.filter(s=>s!==cur);store.set(
    Se graba el canvas, no la cámara directa: Safari (iOS 18.4 a 27) guarda acostado el video
    de la cámara frontal (WebKit 323550). Así, lo que ves es lo que queda. */
 const cv=$('view'),g=cv.getContext('2d',{alpha:false}),src=$('src');
-let stream=null,raf=0,lock=null,starting=false;
+let stream=null,raf=0,lock=null,starting=false,vt=null,caps={},native=false,torch=false;
 const say=t=>{$('msg').hidden=!t;$('msg').textContent=t||''};
+const devices=async kind=>{try{return(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind===kind&&d.label)}catch{return[]}};
+// Se recuerda el nombre de la cámara y no su id: Safari puede cambiar los ids entre visitas.
+const grab=(cam,mic)=>{const [w,h]=cfg.res===1080?[1920,1080]:[1280,720];
+  // medidas apaisadas a propósito: Safari las endereza solo
+  return navigator.mediaDevices.getUserMedia({
+    video:{...(cam?{deviceId:{exact:cam.deviceId}}:{facingMode:cfg.facing}),width:{ideal:w},height:{ideal:h},frameRate:{ideal:cfg.fps}},
+    audio:{...(mic?{deviceId:{exact:mic.deviceId}}:{}),echoCancellation:false,noiseSuppression:cfg.noise,autoGainControl:true}})};
+const wanted=async()=>[cfg.cam&&(await devices('videoinput')).find(d=>d.label===cfg.cam),cfg.mic&&(await devices('audioinput')).find(d=>d.label===cfg.mic)];
 async function camOn(){
   camOff();say('');starting=true;
   if(!navigator.mediaDevices?.getUserMedia){say('Este navegador no da acceso a la cámara. Abrilo en Safari.');starting=false;return}
   try{
-    // pedir medidas apaisadas a propósito: Safari las endereza solo
-    const s=await navigator.mediaDevices.getUserMedia({
-      video:{facingMode:cfg.facing,width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}},
-      audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}});
+    let [cam,mic]=await wanted(),s=await grab(cam,mic);
+    if((cfg.cam&&!cam)||(cfg.mic&&!mic)){           // recién con el permiso dado se ven los nombres
+      [cam,mic]=await wanted();if(cam||mic){s.getTracks().forEach(t=>t.stop());s=await grab(cam,mic)}}
     if($('cam').hidden){s.getTracks().forEach(t=>t.stop());starting=false;return}
-    stream=s;src.srcObject=s;src.muted=true;await src.play().catch(()=>{});
+    stream=s;vt=s.getVideoTracks()[0];caps=vt.getCapabilities?.()||{};torch=false;src.srcObject=s;src.muted=true;await src.play().catch(()=>{});
     s.getTracks().forEach(t=>t.onended=()=>{if(recorder)stopRec();say('La cámara se cortó. Salí y volvé a entrar.')});
-    cv.classList.toggle('mirror',cfg.facing==='user');draw();
+    const f=vt.getSettings().facingMode;if(f)cfg.facing=f==='user'?'user':'environment';
+    cv.width=cfg.res;cv.height=cfg.res*16/9;native=!!(caps.zoom&&caps.zoom.max>caps.zoom.min);setZoom();
+    cv.classList.toggle('mirror',cfg.facing==='user');$('flip').textContent=cfg.facing==='user'?'Cámara trasera':'Cámara frontal';saveCfg();draw();await tune();
   }catch(e){
     say(e.name==='NotAllowedError'?'Falta el permiso de cámara y micrófono. En Safari: tocá el ícono a la izquierda de la dirección, Configuración del sitio web, y permití los dos.':
+      e.name==='OverconstrainedError'&&(cfg.cam||cfg.mic)?(cfg.cam=cfg.mic='',saveCfg(),'Esa cámara o micrófono ya no está. Tocá grabar para volver a la de siempre.'):
       e.name==='NotFoundError'?'No encuentro cámara o micrófono en este aparato.':'No pude abrir la cámara ('+e.name+'). Cerrá otras apps que la usen y probá de nuevo.')}
   starting=false;
   try{lock=await navigator.wakeLock?.request('screen')}catch{}}
@@ -217,8 +253,34 @@ function camOff(){cancelAnimationFrame(raf);stream?.getTracks().forEach(t=>{t.on
 function draw(){
   raf=requestAnimationFrame(draw);
   const w=src.videoWidth,h=src.videoHeight;if(!w||src.readyState<2)return;
-  const r=cfg.rot[cfg.facing],side=r%2,k=Math.max(1080/(side?h:w),1920/(side?w:h));
-  g.setTransform(1,0,0,1,540,960);g.rotate(r*Math.PI/2);g.drawImage(src,-w*k/2,-h*k/2,w*k,h*k)}
+  const W=cv.width,H=cv.height,r=cfg.rot[cfg.facing],side=r%2,k=Math.max(W/(side?h:w),H/(side?w:h))*(native?1:cfg.zoom);
+  g.setTransform(1,0,0,1,W/2,H/2);g.rotate(r*Math.PI/2);g.drawImage(src,-w*k/2,-h*k/2,w*k,h*k)}
+
+/* ---------- ajustes ----------
+   Solo se muestra lo que esta cámara y este navegador permiten de verdad. */
+const zmin=()=>native?caps.zoom.min:1,zmax=()=>native?Math.min(caps.zoom.max,Math.max(5,caps.zoom.min*5)):3;
+function setZoom(){cfg.zoom=Math.max(zmin(),Math.min(zmax(),cfg.zoom));$('zoomOut').textContent=cfg.zoom.toFixed(1)+'×';
+  if(native)vt.applyConstraints({advanced:[{zoom:cfg.zoom}]}).catch(()=>{})}
+const pick=(id,opts,val,fn)=>$(id).replaceChildren(...opts.map(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',v===val);b.onclick=()=>{if(!starting&&v!==val)fn(v)};return b}));
+const again=(k)=>v=>{cfg[k]=v;saveCfg();camOn()};
+async function tune(){
+  const list=async(kind,sel,box,now)=>{const d=await devices(kind);$(box).hidden=d.length<2;
+    $(sel).replaceChildren(...d.map(x=>{const o=document.createElement('option');o.value=o.textContent=x.label;o.selected=x.label===now;return o}))};
+  await list('videoinput','camSel','oCam',vt?.label);await list('audioinput','micSel','oMic',stream?.getAudioTracks()[0]?.label);
+  $('zoom').min=zmin();$('zoom').max=zmax();$('zoom').value=cfg.zoom;
+  pick('pRes',[[1080,'1080p'],[720,'720p']],cfg.res,again('res'));
+  $('oFps').hidden=!(caps.frameRate?.max>=50);pick('pFps',[[30,'30'],[60,'60']],cfg.fps,again('fps'));
+  pick('pCount',[[0,'No'],[3,'3 s'],[5,'5 s'],[10,'10 s']],cfg.wait,v=>{cfg.wait=v;saveCfg();tune()});
+  $('oNoise').hidden=!navigator.mediaDevices?.getSupportedConstraints?.().noiseSuppression;pick('pNoise',[[true,'Sí'],[false,'No']],cfg.noise,again('noise'));
+  $('oTorch').hidden=!caps.torch;pick('pTorch',[[true,'Sí'],[false,'No']],torch,async v=>{try{await vt.applyConstraints({advanced:[{torch:v}]});torch=v}catch{}tune()});
+  const q=vt?.getSettings()||{},m=Math.min(q.width||0,q.height||0);
+  $('info').textContent=m?`La cámara está dando ${m}p a ${Math.round(q.frameRate||30)} cuadros.`+(m<cfg.res?' Es menos de lo que pediste.':''):''}
+$('opts').onclick=()=>{if(active)return;$('sheet').hidden=false;$('cam').classList.add('tune');tune()};
+const shut=()=>{$('sheet').hidden=true;$('cam').classList.remove('tune')};
+$('shut').onclick=()=>{shut();layout();reset()};
+$('camSel').onchange=()=>{cfg.cam=$('camSel').value;cfg.zoom=1;cfg.facing=/front|frontal|facetime|delantera|selfie/i.test(cfg.cam)?'user':'environment';camOn()};
+$('micSel').onchange=()=>{cfg.mic=$('micSel').value;saveCfg();camOn()};
+$('zoom').oninput=()=>{cfg.zoom=+$('zoom').value;setZoom();saveCfg()};
 
 /* ---------- texto ----------
    Corre solo, sin pausas. La velocidad son palabras por minuto. Arrastrar el texto lo mueve. */
@@ -246,7 +308,7 @@ $('speed').oninput=()=>{cfg.wpm=+$('speed').value;$('wpm').textContent=cfg.wpm;s
 const zoom=d=>()=>{const f=max?y/max:0;cfg.size=Math.max(20,Math.min(72,cfg.size+d));layout();y=f*max;paint()};
 $('small').onclick=zoom(-3);$('large').onclick=zoom(3);
 addEventListener('resize',()=>{if(!$('cam').hidden)layout()});
-$('flip').onclick=()=>{if(starting||active)return;cfg.facing=cfg.facing==='user'?'environment':'user';saveCfg();camOn()};
+$('flip').onclick=()=>{if(starting||active)return;cfg.facing=cfg.facing==='user'?'environment':'user';cfg.cam='';cfg.zoom=1;saveCfg();camOn()};
 $('turn').onclick=()=>{cfg.rot[cfg.facing]=(cfg.rot[cfg.facing]+1)%4;saveCfg()};
 
 /* ---------- grabar ---------- */
@@ -254,7 +316,7 @@ requestAnimationFrame(tick);
 let recorder=null,active='',t0=0,abortCount=0;
 const MIMES=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.4d0028,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'];
 async function countdown(){const me=++abortCount;
-  for(const n of[3,2,1]){$('count').hidden=false;$('count').textContent=n;await new Promise(r=>setTimeout(r,800));if(me!==abortCount)return false}
+  for(let n=cfg.wait;n;n--){$('count').hidden=false;$('count').textContent=n;await new Promise(r=>setTimeout(r,1000));if(me!==abortCount)return false}
   $('count').hidden=true;return true}
 function idle(){abortCount++;active='';run=false;$('count').hidden=true;$('cam').classList.remove('on');$('rec').setAttribute('aria-label','Grabar');$('reh').hidden=false;$('reh').textContent='Ensayar';$('exit').hidden=false;$('clock').textContent='0:00'}
 async function begin(kind){
@@ -266,8 +328,8 @@ async function begin(kind){
   run=true}
 function startRec(){
   let r,type=MIMES.find(m=>window.MediaRecorder?.isTypeSupported(m));
-  const out=cv.captureStream(30);stream.getAudioTracks().forEach(t=>out.addTrack(t));
-  try{r=new MediaRecorder(out,{mimeType:type,videoBitsPerSecond:10e6,audioBitsPerSecond:128e3})}
+  const out=cv.captureStream(cfg.fps);stream.getAudioTracks().forEach(t=>out.addTrack(t));
+  try{r=new MediaRecorder(out,{mimeType:type,videoBitsPerSecond:(cfg.res===1080?10e6:6e6)*(cfg.fps===60?1.5:1),audioBitsPerSecond:128e3})}
   catch(e){say('Este navegador no puede grabar video ('+e.name+').');return false}
   const take={id:Date.now(),name:cur.name,type:(r.mimeType||type||'video/mp4').split(';')[0],size:0,dur:0},mem=[],writes=[];let n=0,failed=false;
   tx('takes','readwrite',s=>s.put(take)).catch(()=>failed=true);
@@ -288,7 +350,7 @@ const stopRec=()=>{if(recorder&&recorder.state!=='inactive')recorder.stop()};
 $('rec').onclick=()=>{if(recorder)stopRec();else if(active){idle();reset()}else begin('rec')};
 $('reh').onclick=()=>{if(active){idle();reset()}else begin('reh')};
 $('exit').onclick=()=>{idle();camOff();edit(cur)};
-function camera(){show('cam');build();idle();layout();reset();camOn()}
+function camera(){shut();show('cam');build();idle();layout();reset();camOn()}
 $('go').onclick=camera;
 document.addEventListener('visibilitychange',()=>{
   if($('cam').hidden)return;
